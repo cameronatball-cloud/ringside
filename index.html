@@ -20,7 +20,7 @@
 /* Layout: calm phone shell. Soft rounded cards on near-black, one glove-red for the thing to do next.
    Only the part of the screen that changes is redrawn, so taps feel instant. */
 :root{
-  --bg:#0C0B0B; --card:#171515; --card2:#211E1E; --card3:#2A2626; --line:rgba(255,255,255,.07); --edge:rgba(255,255,255,.12);
+  --bg:#0C0B0B; --card:#171515; --card2:#242020; --card3:#3A3434; --line:rgba(255,255,255,.17); --edge:rgba(255,255,255,.32);
   --fg:#F4F1EE; --muted:#9F9894; --faint:#6E6865;
   --accent:#E5262D; --accent2:#FF4B3E; --accent-ink:#FFFFFF; --accent-bg:rgba(229,38,45,.14);
   --good:#34C77B; --good-bg:rgba(52,199,123,.14); --warn:#F3B33D; --warn-bg:rgba(243,179,61,.14);
@@ -67,7 +67,7 @@ button.card{width:100%;text-align:left}
 .chip small{font-size:11px;color:var(--accent)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--card2);padding:4px;border-radius:14px}
 .seg .chip{background:none;min-height:34px;border-radius:10px}
-.seg .chip[aria-pressed="true"]{background:var(--card3);color:var(--fg)}
+.seg .chip[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 .pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--card2);white-space:nowrap}
 .pill.good{background:var(--good-bg);color:var(--good)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.acc{background:var(--accent-bg);color:var(--accent2)}
 .warn{background:var(--warn-bg);color:var(--warn);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4}
@@ -79,13 +79,13 @@ button.card{width:100%;text-align:left}
 .thead{display:flex;align-items:center;gap:10px;min-height:44px}
 .thead .h1{flex:1}
 /* tabs */
-.tabs{position:absolute;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:#121010;border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-b))}
+.tabs{position:absolute;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:#121010;border-top:1px solid var(--edge);padding:6px 6px calc(6px + var(--safe-b))}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;font-size:10.5px;font-weight:600;color:var(--faint);text-align:center}
 .tab .ic{width:22px;height:22px}
 .tab[aria-current="page"]{color:var(--fg)}
-.tab[aria-current="page"] .ic{color:var(--accent2)}
+.tab[aria-current="page"] .ic{color:#fff}
 /* hero */
-.hero{border-radius:24px;padding:18px;background:radial-gradient(120% 140% at 100% 0%,rgba(229,38,45,.38) 0%,rgba(229,38,45,.08) 45%,transparent 70%),var(--card);border:1px solid var(--edge);display:flex;flex-direction:column;gap:12px}
+.hero{border-radius:24px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);padding:18px;background:radial-gradient(120% 140% at 100% 0%,rgba(229,38,45,.38) 0%,rgba(229,38,45,.08) 45%,transparent 70%),var(--card);border:1px solid var(--edge);display:flex;flex-direction:column;gap:12px}
 .cd{display:flex;align-items:flex-end;gap:10px}
 .cdn{font-family:var(--poster);font-size:68px;line-height:.85;letter-spacing:.01em}
 .cdl{font-weight:700;font-size:15px;line-height:1.2;padding-bottom:4px}
@@ -95,7 +95,7 @@ button.card{width:100%;text-align:left}
 .phasebar i.past{background:rgba(244,241,238,.45)} .phasebar i.cur{background:var(--accent2)} .phasebar i.fight{background:#fff}
 .phasel{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
 /* next up */
-.next{border-color:rgba(229,38,45,.35)}
+.next{border-color:rgba(255,255,255,.55)}
 .next .h1{font-size:30px}
 .keylist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .keylist li{display:flex;justify-content:space-between;gap:12px;font-size:14.5px}
@@ -108,6 +108,31 @@ button.card{width:100%;text-align:left}
 .dot1.next i{border-color:var(--accent2)}
 .dot1.extra i{width:38px;height:38px;border-style:dashed;font-size:13px;margin:4px}
 .dot1.extra.done i{border-style:solid;background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.wlist{display:flex;flex-direction:column;gap:8px}
+.wrow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:16px;background:var(--card2);border:1px solid var(--line);text-align:left}
+.wrow .wc{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;flex:none;color:#fff}
+.wrow.extra .wc{border-style:dashed;border-color:rgba(255,255,255,.35)}
+.wrow.done .wc{background:var(--accent);border:2px solid var(--accent)}
+.wrow.done .wn{color:var(--muted)}
+.wrow.next{border-color:#fff}
+.wrow .wn{font-weight:700;font-size:16px;line-height:1.2}
+.wrow .ws{font-size:12.5px;color:var(--muted);margin-top:2px}
+.wrow .pill{margin-left:auto}
+.pill.white{background:#fff;color:var(--bg)}
+details.wk{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+details.wk[open]{border-color:var(--edge)}
+details.wk>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+details.wk>summary::-webkit-details-marker,details.ps>summary::-webkit-details-marker{display:none}
+details.wk .wkb{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+details.wk.cur{border-color:#fff}
+.wkn2{font-family:var(--num);font-weight:800;font-size:22px;min-width:34px;text-align:center}
+details.wk.cur .wkn2{color:var(--accent2)}
+details.ps{background:var(--card2);border-radius:14px}
+details.ps>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;cursor:pointer}
+details.ps ul{list-style:none;margin:0;padding:0 12px 10px}
+details.ps li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+details.ps li span:last-child{color:var(--muted);text-align:right;max-width:55%}
+.chev{color:var(--muted);font-size:13px}
 /* tiles */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:6px;text-align:left;min-width:0}
@@ -127,14 +152,14 @@ button.card{width:100%;text-align:left}
 .elapsed{font-family:var(--num);font-weight:700;color:var(--muted);font-size:15px}
 .prog{display:flex;gap:4px;margin-top:10px}
 .prog button{flex:1;height:6px;border-radius:3px;background:var(--card3);padding:0}
-.prog button.done{background:var(--accent)} .prog button.cur{background:var(--fg)}
+.prog button{background:rgba(255,255,255,.18)} .prog button.done{background:var(--accent)} .prog button.cur{background:#fff}
 .viewtoggle{display:flex;justify-content:center}
 .ss{display:flex;flex-direction:column;gap:12px}
 .sslabel{font-size:13px;font-weight:700;color:var(--accent2);padding:0 4px}
 .ex{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
 .ex.is-done{border-color:rgba(229,38,45,.4)}
 .extop{display:flex;gap:12px;align-items:flex-start}
-.exg{font-family:var(--num);font-weight:800;font-size:13px;min-width:32px;height:28px;border-radius:9px;background:var(--card2);display:inline-flex;align-items:center;justify-content:center;color:var(--muted);flex:none;margin-top:1px}
+.exg{font-family:var(--num);font-weight:800;font-size:13px;min-width:32px;height:28px;border-radius:9px;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:var(--bg);flex:none;margin-top:1px}
 .exname{font-size:19px;font-weight:750;line-height:1.2;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:6px;text-align:left}
 .exname .ic{color:var(--faint)}
 .presc{color:var(--muted);font-size:13.5px;margin-top:3px}
@@ -153,7 +178,7 @@ button.card{width:100%;text-align:left}
 .val.span2{grid-column:span 2}
 .val.big{height:58px;min-width:120px;flex:1} .val.big span{font-size:28px}
 .val.dim span{color:var(--muted)}
-.tick{height:50px;width:50px;border-radius:50%;border:2px solid var(--card3);display:flex;align-items:center;justify-content:center;color:var(--faint);flex:none}
+.tick{height:50px;width:50px;border-radius:50%;border:2px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;color:var(--faint);flex:none}
 .tick .ic{width:24px;height:24px}
 .tick.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .setrow.done .val{background:var(--accent-bg)} .setrow.done .val span{color:#fff}
@@ -510,12 +535,12 @@ const SESS = {
   G3: { num: 'Session 3', tag: 'Chest & Back', title: 'Heavy bench, then chest, back and delt size', mins: 60, type: 'lift', items: g3 },
   G4: { num: 'Session 4', tag: 'Shoulders & Arms', title: 'Shoulder, arm and grip size', mins: 55, type: 'lift', items: g4 },
   G5: { num: 'Session 5', tag: 'Upper Pump', title: 'Extra size for delts, arms and chest', mins: 30, type: 'lift', items: g5 },
-  EN: { num: 'Engine', tag: 'Conditioning', title: 'The interval session for this week', mins: 40, type: 'hard', field: true, cardio: true, items: en },
-  SP: { num: 'Sprints', tag: 'Conditioning', title: 'All-out 20 s sprints', mins: 25, type: 'hard', field: true, cardio: true, items: sp },
-  BR: { num: 'Bag Rounds', tag: 'Punch power', title: 'All-out 3 s punching bursts', mins: 20, type: 'hard', field: true, cardio: true, items: br },
-  RW: { num: 'Roadwork', tag: 'Aerobic base', title: 'Easy run or bike', mins: 35, type: 'lift', field: true, cardio: true, items: rw },
-  FP: { num: 'Primer', tag: 'Fight week', title: 'Light and fast, 4 to 5 days out', mins: 25, type: 'lift', items: fp },
-  FR: { num: 'Fight Pace', tag: 'Fight week', title: 'The fight rehearsed, 5 to 6 days out', mins: 25, type: 'hard', field: true, cardio: true, items: fr }
+  EN: { num: 'Conditioning', tag: 'Engine', title: 'The interval session for this week', mins: 40, type: 'hard', field: true, cardio: true, items: en },
+  SP: { num: 'Conditioning', tag: 'Sprints', title: 'All-out 20 s sprints', mins: 25, type: 'hard', field: true, cardio: true, items: sp },
+  BR: { num: 'Punch power', tag: 'Bag Rounds', title: 'All-out 3 s punching bursts', mins: 20, type: 'hard', field: true, cardio: true, items: br },
+  RW: { num: 'Aerobic base', tag: 'Roadwork', title: 'Easy run or bike', mins: 35, type: 'lift', field: true, cardio: true, items: rw },
+  FP: { num: 'Fight week', tag: 'Primer', title: 'Light and fast, 4 to 5 days out', mins: 25, type: 'lift', items: fp },
+  FR: { num: 'Fight week', tag: 'Fight Pace', title: 'The fight rehearsed, 5 to 6 days out', mins: 25, type: 'hard', field: true, cardio: true, items: fr }
 };
 Object.values(SESS).forEach(x => { x.short = x.num + ' · ' + x.tag; });
 // Each week: the order to work through and which sessions are compulsory. Your boxing comes first.
@@ -1002,15 +1027,14 @@ function nextCard(sid) {
     <div class="row between"><button class="btn-link" data-a="picker">Choose another</button>${isExtra(sid) && !ui.pick ? '<button class="btn-link" data-a="skipnext">Skip this extra</button>' : ''}</div>
   </section>`;
 }
+function weekExtras(F) { const pl = plan(F); return [...pl.order.filter(k => !pl.need.includes(k)), ...(PH(F) !== 'f' && !pl.order.includes('RW') ? ['RW'] : [])]; }
 function weekCard(sid) {
   const F = weeksOut(), pl = plan(F), camp = campSessions().filter(x => x.w === F), doneSet = new Set(camp.map(x => x.sid)), done = weekDone(F);
-  const extras = [...pl.order.filter(k => !pl.need.includes(k)), ...(PH(F) !== 'f' && !pl.order.includes('RW') ? ['RW'] : [])];
-  const short = k => ({ G1: 'S1', G2: 'S2', G3: 'S3', G4: 'S4', G5: 'S5', EN: 'EN', SP: 'SP', BR: 'BR', RW: 'RW', FP: 'PR', FR: 'FP' }[k]);
-  const lab = k => ({ G1: 'Power', G2: 'Speed', G3: 'Chest & back', G4: 'Arms', G5: 'Pump', EN: 'Engine', SP: 'Sprints', BR: 'Bag', RW: 'Road', FP: 'Primer', FR: 'Pace' }[k]);
-  const dot = (k, ok, ex) => `<button class="dot1 ${ok ? 'done' : ''} ${ex ? 'extra' : ''} ${k === sid ? 'next' : ''}" data-a="pick" data-v="${k}"><i>${ok ? ic('check', 'sm') : short(k)}</i>${lab(k)}</button>`;
+  const row = (k, ok, ex) => `<button class="wrow ${ok ? 'done' : ''} ${ex ? 'extra' : ''} ${k === sid && !ok ? 'next' : ''}" data-a="pick" data-v="${k}"><span class="wc">${ok ? ic('check', 'sm') : ''}</span><span><div class="wn">${esc(SESS[k].tag)}</div><div class="ws">${esc(SESS[k].num)} · ${SESS[k].mins} min</div></span>${k === sid && !ok ? '<span class="pill white">Next</span>' : ex ? '<span class="pill">Extra</span>' : ''}</button>`;
   return `<section class="card"><div class="row between"><div class="h3">This week</div><span class="pill ${done.every(Boolean) ? 'good' : ''}">${done.filter(Boolean).length} of ${pl.need.length} done</span></div>
-  <div class="dots">${pl.need.map((k, i) => dot(k, done[i], false)).join('')}${extras.map(k => dot(k, doneSet.has(k), true)).join('')}</div>
-  <p class="muted small">Solid circles are compulsory, dashed are extras: fit in as many as you can. Keep 6 to 8 hours between the gym and boxing.</p></section>`;
+  <div class="wlist">${pl.need.map((k, i) => row(k, done[i], false)).join('')}${weekExtras(F).map(k => row(k, doneSet.has(k), true)).join('')}</div>
+  <p class="muted small">Work down the list in order. Extras: fit in as many as you can. Keep 6 to 8 hours between the gym and boxing.</p>
+  <button class="btn-link" data-a="wholeprog">See the whole program →</button></section>`;
 }
 function bodyCard() {
   const tr = trendSeries(), last = tr[tr.length - 1], rate = weeklyRate(), loggedToday = last && last.d === today(), draft = ui.bwDraft ?? (last ? last.kg : 80), fw = S.settings.fightWeight;
@@ -1455,7 +1479,7 @@ function progressParts() {
 /* ---------- the camp tab ---------- */
 const SHOP = [['Porridge oats 1 kg', 1, .85], ['Semi-skimmed milk 2.27 L', 1, 1.65], ['Eggs, 6', 3, .99], ['Chicken breast fillets 1 kg', 1, 4.25], ['Tuna chunks in spring water 145 g', 4, .65], ['Lean beef mince 5%, 750 g', 1, 7.09], ['Salmon fillets, frozen, 480 g', 1, 6.85], ['Frozen white fish fillets 1 kg', 1, 4.29], ['Skyr natural 0%, 1 kg', 2, 1.49], ['Cottage cheese, low fat, 300 g', 2, .85], ['Basmati rice 1 kg', 1, 1.79], ['Wholemeal bread, 20 slices', 1, .55], ['Sweet potato 1 kg', 1, 1.19], ['Frozen mixed vegetables 1 kg', 1, .99], ['Frozen broccoli 1 kg', 1, 1.19], ['Frozen spinach 240 g', 1, 1.09], ['Carrots 1 kg', 1, .29], ['Onions (bag)', 1, .95], ['Peppers, 3', 1, 1.79], ['Bananas, 5', 3, .78], ['Apples, 6', 1, .99], ['Oranges, 5', 1, .99], ['Blueberries 500 g', 1, 3.99], ['Red kidney beans, tin', 2, .35], ['Chickpeas, tin', 1, .41], ['Peanut butter 340 g', 1, .95], ['Almonds 200 g', 1, 1.69], ['Honey 454 g', 1, .99], ['Olive oil 1 L', 1, 5.29], ['Rice cakes', 1, .79]];
 function campParts() {
-  const st = S.settings, F = weeksOut(), len = Math.max(st.campLen || F, F), [cur, seg] = subSeg([['plan', 'Plan'], ['food', 'Food'], ['guide', 'Guide']]);
+  const st = S.settings, F = weeksOut(), len = Math.max(st.campLen || F, F), [cur, seg] = subSeg([['plan', 'Weeks'], ['whole', 'Program'], ['food', 'Food'], ['guide', 'Guide']]);
   if (cur === 'plan') {
     const pF = Math.min(len, ui.pF || F), ps = SESS[ui.pSid] ? ui.pSid : 'G1';
     const wkStart = f => st.fightDate ? fmtDS(dstr(new Date(new Date(st.fightDate + 'T12:00') - (7 * f - 1) * 864e5))) : '';
@@ -1469,6 +1493,21 @@ function campParts() {
       `<section class="card"><div class="h3">Look ahead</div><div class="row">${ids.map(k => `<button class="chip" aria-pressed="${k === ps}" data-a="psess" data-v="${k}">${esc(SESS[k].tag)}</button>`).join('')}</div>
       <div class="row between"><button class="step" data-a="pweek" data-v="1" aria-label="Earlier week">−</button><div class="h3">${pF} out · ${esc(phaseName(pF))}</div><button class="step" data-a="pweek" data-v="-1" aria-label="Later week">+</button></div>
       <ul class="preview">${items.filter(x => x.k !== 'warm').map(x => `<li><span>${esc(x.name)}</span><span>${esc(x.k === 'cond' ? (x.desc || '') : x.k === 'main' ? presc(x).split(' · ')[0] : shortPresc(x))}</span></li>`).join('')}</ul></section>`];
+  }
+  if (cur === 'whole') {
+    const wkStart = f => st.fightDate ? fmtDS(dstr(new Date(new Date(st.fightDate + 'T12:00') - (7 * f - 1) * 864e5))) : '';
+    const done = new Set(campSessions().map(x => x.w + '|' + x.sid));
+    const sess = (k, f, ex) => {
+      const items = materialize(k, 'normal', f).filter(x => x.k !== 'warm');
+      return `<details class="ps"><summary><span><b>${esc(SESS[k].tag)}</b> <span class="muted small">· ${esc(SESS[k].num)}${ex ? ' · extra' : ''}</span></span><span class="muted small">${done.has(f + '|' + k) ? ic('check', 'sm') : SESS[k].mins + ' min'}</span></summary><ul>${items.map(x => `<li><span>${esc(x.name)}</span><span>${esc(x.k === 'cond' ? (x.desc || '') : x.k === 'main' ? presc(x).split(' · ')[0] : shortPresc(x))}</span></li>`).join('')}</ul></details>`;
+    };
+    const weeks = [];
+    for (let f = len; f >= 1; f--) {
+      const pl = plan(f);
+      weeks.push(`<details class="wk ${f === F ? 'cur' : ''}" ${f === F ? 'open' : ''}><summary><span class="wkn2">${f === 1 ? GLOVE : f}</span><span class="grow"><b>${f === 1 ? 'Fight week' : f + ' weeks out'}${f === F ? ' · now' : ''}</b><div class="muted small">${esc(phaseName(f))}${wkStart(f) ? ' · from ' + wkStart(f) : ''} · ${pl.need.length} compulsory</div></span><span class="chev">▾</span></summary>
+      <div class="wkb">${pl.need.map(k => sess(k, f, false)).join('')}${weekExtras(f).map(k => sess(k, f, true)).join('')}</div></details>`);
+    }
+    return [seg, `<p class="muted small" style="padding:0 4px">Every week of camp, every session. Tap a week, then a session, to see the exercises and loads. Loads use your current maxes, so they update as you get stronger.</p>`, `<div style="display:flex;flex-direction:column;gap:10px">${weeks.join('')}</div>`];
   }
   if (cur === 'food') {
     const bw = curBW(), f8 = bw / 80, total = SHOP.reduce((a, [, q, p]) => a + q * p, 0);
@@ -1503,6 +1542,7 @@ function renderMore() {
   <div class="eyebrow">Rounds</div><div class="seg">${[[90, '3 × 1.5'], [120, '3 × 2'], [180, '3 × 3']].map(([v, l]) => `<button class="chip" aria-pressed="${st.roundLen === v}" data-a="fmt" data-v="${v}">${l} min</button>`).join('')}</div>
   <div class="eyebrow">Weigh-in</div><div class="seg">${[['days', 'Days before'], ['sameday', 'Same day'], ['unknown', 'Not sure']].map(([v, l]) => `<button class="chip" aria-pressed="${st.weighIn === v}" data-a="wi" data-v="${v}">${l}</button>`).join('')}</div>
   <div class="setting"><span>Fight weight target</span><button class="chip" data-a="fw">${st.fightWeight ? fmtW(st.fightWeight) + ' kg' : 'Set'}</button></div></section>
+  <div style="height:14px"></div><button class="card" data-a="wholeprog"><div class="row between"><div><div class="h3">Whole program</div><div class="muted small">Every week and session of camp, with loads</div></div><span class="chev">→</span></div></button>
   <div style="height:14px"></div><section class="card"><div class="h3">Maxes and gym</div>${Object.keys(LIFTS).map(l => `<div class="setting"><span>${LIFTS[l].name}</span><button class="chip" data-a="e1rm" data-v="${l}">${fmtW(S.e1rm[l])} kg</button></div>`).join('')}<div class="setting"><span>Barbell</span><button class="chip" data-a="bar" data-v="bar">${st.bar} kg</button></div><div class="setting"><span>Trap bar</span><button class="chip" data-a="bar" data-v="trapBar">${st.trapBar} kg</button></div><div class="setting"><span>Bell and timer sounds</span><button class="chip" aria-pressed="${st.sound}" data-a="sound">${st.sound ? 'On' : 'Off'}</button></div><p class="muted small">Maxes update after every session. The pull-up max includes your bodyweight.</p></section>
   <div style="height:14px"></div><section class="card"><div class="h3">Calories</div><div class="setting"><span>Training days</span><button class="chip" data-a="adj" data-v="adjLift">${st.adjLift >= 0 ? '+' : ''}${st.adjLift} kcal</button></div><div class="setting"><span>Rest days</span><button class="chip" data-a="adj" data-v="adjRest">${st.adjRest >= 0 ? '+' : ''}${st.adjRest} kcal</button></div></section>
   <div style="height:14px"></div><section class="card"><div class="h3">Backup</div><p class="muted small">Everything lives on this phone only. Save a backup every couple of weeks.</p><div class="row"><button class="btn btn-primary sm" data-a="export">Share backup</button><button class="btn btn-ghost sm" data-a="copy">Copy</button><button class="btn btn-ghost sm" data-a="import">Restore</button></div></section>
@@ -1559,6 +1599,7 @@ const ACT = {
   noop() {},
   tab(o) { ui.tab = o.v; ui.subtab = null; render(); },
   subtab(o) { ui.subtab = o.v; render(); },
+  wholeprog() { ui.tab = 'program'; ui.subtab = 'whole'; render(); },
   picker() { ui.sheet = { kind: 'picker' }; render(); },
   focus(o) { const n = sessionGroups().length; ui.focus = Math.max(0, Math.min(n - 1, +o.v)); render(); },
   sessview(o) { ui.sessView = o.v; render(); },
