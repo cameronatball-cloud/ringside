@@ -397,7 +397,13 @@ const TESTS = {};
 const unitLabel = u => u;
 function fmtTest(k, v) { return v == null ? '–' : String(v); }
 function latest(k) { const a = S.tests[k]; return a && a.length ? a[a.length - 1].v : null; }
-function curBW() { if (!S.bw.length) return 80; return [...S.bw].sort((a, b) => a.d < b.d ? -1 : 1).pop().kg; }
+function fwTarget() {
+  if (S.settings.fightWeight) return S.settings.fightWeight;
+  if (!S.bw.length) return null;
+  const start = [...S.bw].sort((a, b) => a.d < b.d ? -1 : 1)[0].kg, wks = Math.max(0, (S.settings.campLen || 10) - 2);
+  return Math.round(start * (1 - 0.006 * wks) * 2) / 2;
+}
+function curBW() { if (!S.bw.length) return 84; return [...S.bw].sort((a, b) => a.d < b.d ? -1 : 1).pop().kg; }
 const MEAS = {
   arm: { name: 'Arm, flexed', def: 38, up: true, tip: 'Biceps flexed, at the peak, same arm every time.' },
   chest: { name: 'Chest', def: 104, up: true, tip: 'Relaxed, tape across the nipple line, after breathing out.' },
@@ -917,20 +923,20 @@ function weeklyRate() {
   return (last.t - ref.t) / dd * 7;
 }
 const fmtRate = r => (r >= 0 ? '+' : '') + r.toFixed(2) + ' kg a week';
-// Leaning out slowly while building upper-body muscle: about 0.2 to 0.4% of bodyweight a week, high protein.
+// As lean and light as possible without losing muscle: about 0.5 to 0.7% of bodyweight a week (Garthe 2011, Helms 2014), protein 2.6 g/kg.
 function checkinDue() {
   const rate = weeklyRate(); if (rate == null) return null;
   const lc = S.checkins[S.checkins.length - 1];
   if (lc && daysBetween(lc.d, today()) < 7) return null;
-  const bw = curBW(), fast = -0.006 * bw, slow = -0.001 * bw;
+  const bw = curBW(), fast = -0.009 * bw, slow = -0.004 * bw;
   if (weeksOut() <= 2) return { rate, msg: `Your trend is ${fmtRate(rate)}. Inside the last two weeks you eat at maintenance, so no changes now. Fuel the taper.` };
-  if (rate > slow && lc && lc.rate > slow) return { rate, msg: `Your trend is ${fmtRate(rate)}, and last week wasn’t dropping either. Take 150 kcal off rest days to keep leaning out.`, act: { k: 'adjRest', v: -150 } };
-  if (rate > slow) return { rate, msg: `Your trend is ${fmtRate(rate)}. If next week is flat too, you’ll get a suggestion to trim rest days.` };
-  if (rate < fast) return { rate, msg: `Your trend is ${fmtRate(rate)}, faster than you want. Losing this fast costs muscle. Add 150 kcal on training days.`, act: { k: 'adjLift', v: 150 } };
-  return { rate, msg: `Your trend is ${fmtRate(rate)}. That’s the slow lean-out we want while the upper body grows. Keep eating the same.` };
+  if (rate > slow && lc && lc.rate > slow) return { rate, msg: `Your trend is ${fmtRate(rate)}, and last week was slow too. Take 150 kcal off rest days to keep leaning out.`, act: { k: 'adjRest', v: -150 } };
+  if (rate > slow) return { rate, msg: `Your trend is ${fmtRate(rate)}. That’s slower than the 0.5 to 0.7% a week we want. If next week is slow too, you’ll get a suggestion to trim rest days.` };
+  if (rate < fast) return { rate, msg: `Your trend is ${fmtRate(rate)}, faster than 1% a week. Losing this fast costs muscle and strength. Add 150 kcal on training days.`, act: { k: 'adjLift', v: 150 } };
+  return { rate, msg: `Your trend is ${fmtRate(rate)}. That’s the target: as fast as you can lean out while keeping every bit of muscle. Keep eating the same.` };
 }
 // Targets per kg of bodyweight by day type.
-const FUELK = { hard: { k: 40, p: 2.3, c: 5.5, l: 'Hard day' }, lift: { k: 36, p: 2.3, c: 4.5, l: 'Training' }, rest: { k: 31, p: 2.3, c: 3.0, l: 'Rest' } };
+const FUELK = { hard: { k: 38, p: 2.6, c: 5.0, l: 'Hard day' }, lift: { k: 34, p: 2.6, c: 4.0, l: 'Training' }, rest: { k: 28, p: 2.6, c: 2.0, l: 'Rest' } };
 function fuelFor(t) {
   const bw = curBW(), f = FUELK[t], maint = weeksOut() <= 2 ? 150 : 0, adj = (t === 'rest' ? S.settings.adjRest : S.settings.adjLift) + maint;
   const k = Math.round((f.k * bw + adj) / 10) * 10, p = Math.round(f.p * bw), c = Math.round(f.c * bw + adj / 4), fat = Math.max(Math.round(.8 * bw), Math.round((k - p * 4 - c * 4) / 9));
@@ -987,7 +993,7 @@ function coach() {
   if (arm != null && waist != null) out.push(arm >= 0 && waist <= 0 ? { lvl: 'good', t: `Arms ${arm >= 0 ? '+' : ''}${arm} cm, waist ${waist} cm`, b: 'Bigger arms and a smaller waist: muscle on, fat off. Exactly the walkout look.' } : { lvl: 'info', t: `Arms ${arm >= 0 ? '+' : ''}${arm} cm, waist ${waist >= 0 ? '+' : ''}${waist} cm`, b: arm < 0 ? 'Arms shrinking means the deficit is too steep. Add 150 kcal on training days.' : 'Waist creeping up: trim 150 kcal on rest days.' });
   else if (S.meas.arm.length < 2) out.push({ lvl: 'info', t: 'Measure once a week', b: 'Arms, chest, shoulders and waist. It’s the only honest way to see muscle going on while the scale goes down.' });
   const rate = weeklyRate();
-  if (rate != null) { const bw = curBW(); out.push(rate > -0.001 * bw ? { lvl: 'info', t: `Weight trend ${fmtRate(rate)}`, b: 'Flat. To lean out, trim 150 kcal on rest days.' } : rate < -0.006 * bw ? { lvl: 'warn', t: `Weight trend ${fmtRate(rate)}`, b: 'Dropping too fast for muscle gain. Add 150 kcal on training days.' } : { lvl: 'good', t: `Weight trend ${fmtRate(rate)}`, b: 'Slow and steady: lean out without losing muscle.' }); }
+  if (rate != null) { const bw = curBW(); out.push(rate > -0.004 * bw ? { lvl: 'info', t: `Weight trend ${fmtRate(rate)}`, b: 'Slower than 0.5% a week. To lean out, trim 150 kcal on rest days.' } : rate < -0.009 * bw ? { lvl: 'warn', t: `Weight trend ${fmtRate(rate)}`, b: 'Dropping too fast to keep your muscle. Add 150 kcal on training days.' } : { lvl: 'good', t: `Weight trend ${fmtRate(rate)}`, b: 'On target: leaning out fast while keeping muscle and strength.' }); }
   const ord = { warn: 0, info: 1, good: 2 };
   return out.sort((a, b) => ord[a.lvl] - ord[b.lvl]);
 }
@@ -995,7 +1001,7 @@ const insHtml = c => `<div class="ins ${c.lvl}"><span class="dot"></span><div><b
 function report() {
   const st = S.settings, tr = trendSeries(), rate = weeklyRate(), L = [];
   L.push(`Ringside fight camp report, ${today()}`);
-  L.push(`Fight: ${st.fightDate || 'date not set'}, ${FMT[st.roundLen] || ''} rounds, weigh-in ${st.weighIn}. ${weeksOut()} weeks out (${phaseName(weeksOut())}). Fight weight target ${st.fightWeight || 'not set'} kg.`);
+  L.push(`Fight: ${st.fightDate || 'date not set'}, ${FMT[st.roundLen] || ''} rounds, weigh-in ${st.weighIn}. ${weeksOut()} weeks out (${phaseName(weeksOut())}). Fight weight target ${fwTarget() || 'not set'} kg.`);
   L.push(`Bodyweight: ${tr.length ? tr[tr.length - 1].t.toFixed(1) + ' kg trend' : 'no weigh-ins'}${rate != null ? ', ' + fmtRate(rate) : ''}. Calorie adjustments: training ${st.adjLift}, rest ${st.adjRest}.`);
   L.push('Maxes: ' + Object.keys(LIFTS).map(l => `${LIFTS[l].name} ${fmtW(S.e1rm[l])} kg${S.hist[l].length ? ` (camp start ${fmtW(S.hist[l][0].v)})` : ''}`).join('; ') + '.');
   L.push('Measurements: ' + Object.keys(MEAS).map(k => { const a = S.meas[k]; return a.length ? `${MEAS[k].name} ${a[a.length - 1].v} cm (${measDelta(k) != null ? (measDelta(k) >= 0 ? '+' : '') + measDelta(k) : 'first'})` : `${MEAS[k].name} not logged`; }).join('; ') + '.');
@@ -1027,7 +1033,7 @@ function goalsData() {
   }
   // bodyweight path to fight weight
   {
-    const t = trendSeries(), cur = t.length ? t[t.length - 1].t : null, start = S.bw.length ? [...S.bw].sort((a, b) => a.d < b.d ? -1 : 1)[0].kg : bw, tgt = st.fightWeight || start;
+    const t = trendSeries(), cur = t.length ? t[t.length - 1].t : null, start = S.bw.length ? [...S.bw].sort((a, b) => a.d < b.d ? -1 : 1)[0].kg : bw, tgt = fwTarget() || start;
     const totalW = Math.max(1, (st.campLen || 9) - 1), exp = start + (tgt - start) * Math.min(1, weeksIn / totalW), diff = cur == null ? 0 : cur - exp;
     const status = cur == null || weeksIn < 1 ? 'pending' : diff > .6 ? 'behind' : diff < -.9 ? 'fast' : 'on';
     items.push({ id: 'bw', name: 'Fight weight', status, now: cur == null ? 'No weigh-ins yet' : `${cur.toFixed(1)} kg trend`, sub: `Should be about ${exp.toFixed(1)} kg by now · target ${fmtW(tgt)} kg at the weigh-in`, frac: start === tgt ? 1 : cur == null ? 0 : (start - cur) / (start - tgt), exp: start === tgt ? null : (start - exp) / (start - tgt),
@@ -1124,9 +1130,19 @@ function setList(id, parts) {
   if (!Array.isArray(prev) || prev.length !== parts.length) { el.innerHTML = parts.map(p => `<div class="blk">${p}</div>`).join(''); RG[id] = parts.slice(); return; }
   parts.forEach((p, i) => { if (prev[i] !== p) { el.children[i].innerHTML = p; prev[i] = p; } });
 }
+// Ringside is Cameron's own app: no welcome form. Camp counted back from 20 Feb 2027; maxes start from his last known numbers
+// (bench 90 x 5, squat 120) and correct themselves from the first logged sets. Everything is editable in Settings.
+function autoSetup() {
+  const st = S.settings, d = today();
+  st.fightDate = st.fightDate || '2027-02-20'; st.roundLen = st.roundLen || 120; st.campStart = d;
+  st.campLen = Math.max(2, Math.min(16, weeksOut()));
+  S.e1rm = { bench: 105, trap: 160, chin: 110 };
+  for (const l of Object.keys(LIFTS)) S.hist[l] = [{ d, v: S.e1rm[l] }];
+  S.onboarded = true; save();
+}
 function render() {
   chId = 0;
-  if (!S.onboarded && !ui.sheet) ui.sheet = { kind: 'welcome', date: '', len: 120, wi: 'unknown', bw: 80, fw: 78, benchW: 100, benchR: 5, trapW: 180, trapR: 5, chinW: 20, chinR: 5 };
+  if (!S.onboarded) autoSetup();
   shell();
   const inSession = !!(S.active && ui.view === 'session'), view = inSession ? 'session:' + (ui.sessView || 'focus') + ':' + (ui.focus ?? '') : 'tab:' + ui.tab + ':' + (ui.subtab || '');
   if (RG.view !== view) { RG.view = view; RG.main = null; const m = $('#main'); if (m) m.scrollTop = 0; }
@@ -1199,7 +1215,7 @@ function weekCard(sid) {
   <button class="btn-link" data-a="wholeprog">See the whole program →</button></section>`;
 }
 function bodyCard() {
-  const tr = trendSeries(), last = tr[tr.length - 1], rate = weeklyRate(), loggedToday = last && last.d === today(), draft = ui.bwDraft ?? (last ? last.kg : 80), fw = S.settings.fightWeight;
+  const tr = trendSeries(), last = tr[tr.length - 1], rate = weeklyRate(), loggedToday = last && last.d === today(), draft = ui.bwDraft ?? (last ? last.kg : 84), fw = fwTarget();
   const lastM = S.meas.arm.length ? S.meas.arm[S.meas.arm.length - 1].d : null, mDue = !lastM || daysBetween(lastM, today()) >= 7;
   return `<section class="card"><div class="row between"><div class="h3">Bodyweight</div>${loggedToday ? '<span class="pill good">Logged</span>' : ''}</div>
   <div class="bwrow"><button class="step" data-a="bw" data-v="-0.1" aria-label="Down 0.1 kg">−</button><button class="bwval" data-a="bwsheet">${draft.toFixed(1)}<small>kg</small></button><button class="step" data-a="bw" data-v="0.1" aria-label="Up 0.1 kg">+</button><button class="btn btn-primary" data-a="bwlog">${loggedToday ? 'Update' : 'Log'}</button></div>
@@ -1614,7 +1630,7 @@ function measChart() {
   <p class="muted small">${MEAS[k].up ? 'Up is muscle going on.' : 'Down is fat coming off.'} ${MEAS[k].tip}</p></section>`;
 }
 function bodyChart() {
-  const s2 = trendSeries().slice(-120), fw = S.settings.fightWeight;
+  const s2 = trendSeries().slice(-120), fw = fwTarget();
   return `<section class="card"><div class="h3">Bodyweight</div>${s2.length >= 2 ? '<div class="legend"><span><i></i>Trend</span><span><i class="dot"></i>Scale</span></div>' : ''}
   ${lineChart(s2.map(e => ({ t: dayMs(e.d), v: e.t, label: fmtDS(e.d) })), { title: 'Bodyweight trend', dots: s2.map(e => ({ t: dayMs(e.d), v: e.kg })), goal: fw || null, empty: 'Log a few morning weigh-ins on Today and your trend line appears here.' })}
   ${s2.length >= 2 && fw ? '<p class="muted small">Dashed line: your fight weight.</p>' : ''}</section>`;
@@ -1675,7 +1691,7 @@ function campParts() {
   if (cur === 'food') {
     const bw = curBW(), f8 = bw / 80, total = SHOP.reduce((a, [, q, p]) => a + q * p, 0);
     const day = t => { const x = fuelFor(t); return `<li><span>${x.l}</span><span class="num">${x.k.toLocaleString()} kcal · ${x.p} P · ${x.c} C · ${x.f} F</span></li>`; };
-    return [seg, `<section class="card"><div class="h3">Targets at ${fmtW(Math.round(bw))} kg</div><ul class="preview">${['hard', 'lift', 'rest'].map(day).join('')}</ul><p class="muted small">Protein 2.3 g per kg every day. Lean out slowly, 0.2 to 0.4% of bodyweight a week, so the upper body can still grow. Maintenance for the last two weeks.</p></section>`,
+    return [seg, `<section class="card"><div class="h3">Targets at ${fmtW(Math.round(bw))} kg</div><ul class="preview">${['hard', 'lift', 'rest'].map(day).join('')}</ul><p class="muted small">Protein 2.6 g per kg every day. Lean out at 0.5 to 0.7% of bodyweight a week: the fastest rate that still keeps muscle and strength in trained athletes. Most of the carbs go around training. Maintenance for the last two weeks so you’re strong and full on the night.</p></section>`,
       `<section class="card"><div class="h3">A training day</div><ul class="preview">
       <li><span>Breakfast</span><span>${Math.round(80 * f8)} g oats in ${Math.round(300 * f8)} ml milk, berries, honey, 3 eggs</span></li>
       <li><span>Lunch</span><span>${Math.round(150 * f8)} g chicken or 2 tins tuna, ${Math.round(100 * f8)} g rice (dry), veg</span></li>
@@ -1705,7 +1721,7 @@ function renderMore() {
   return `<section class="card"><div class="h3">Fight night</div><input type="date" id="fdate" class="dateinp" value="${esc(st.fightDate || '')}" aria-label="Fight date"><button class="btn btn-primary" data-a="savedate">Save date</button><p class="muted small">Change it and the camp re-plans around the new date.</p>
   <div class="eyebrow">Rounds</div><div class="seg">${[[90, '3 × 1.5'], [120, '3 × 2'], [180, '3 × 3']].map(([v, l]) => `<button class="chip" aria-pressed="${st.roundLen === v}" data-a="fmt" data-v="${v}">${l} min</button>`).join('')}</div>
   <div class="eyebrow">Weigh-in</div><div class="seg">${[['days', 'Days before'], ['sameday', 'Same day'], ['unknown', 'Not sure']].map(([v, l]) => `<button class="chip" aria-pressed="${st.weighIn === v}" data-a="wi" data-v="${v}">${l}</button>`).join('')}</div>
-  <div class="setting"><span>Fight weight target</span><button class="chip" data-a="fw">${st.fightWeight ? fmtW(st.fightWeight) + ' kg' : 'Set'}</button></div></section>
+  <div class="setting"><span>Fight weight target</span><button class="chip" data-a="fw">${fwTarget() ? fmtW(fwTarget()) + ' kg' + (st.fightWeight ? '' : ' (auto)') : 'Log your weight first'}</button></div></section>
   <div style="height:14px"></div><button class="card" data-a="wholeprog"><div class="row between"><div><div class="h3">Whole program</div><div class="muted small">Every week and session of camp, with loads</div></div><span class="chev">→</span></div></button>
   <div style="height:14px"></div><section class="card"><div class="h3">Maxes and gym</div>${Object.keys(LIFTS).map(l => `<div class="setting"><span>${LIFTS[l].name}</span><button class="chip" data-a="e1rm" data-v="${l}">${fmtW(S.e1rm[l])} kg</button></div>`).join('')}<div class="setting"><span>Barbell</span><button class="chip" data-a="bar" data-v="bar">${st.bar} kg</button></div><div class="setting"><span>Trap bar</span><button class="chip" data-a="bar" data-v="trapBar">${st.trapBar} kg</button></div><div class="setting"><span>Bell and timer sounds</span><button class="chip" aria-pressed="${st.sound}" data-a="sound">${st.sound ? 'On' : 'Off'}</button></div><p class="muted small">Maxes update after every session. The pull-up max includes your bodyweight.</p></section>
   <div style="height:14px"></div><section class="card"><div class="h3">Calories</div><div class="setting"><span>Training days</span><button class="chip" data-a="adj" data-v="adjLift">${st.adjLift >= 0 ? '+' : ''}${st.adjLift} kcal</button></div><div class="setting"><span>Rest days</span><button class="chip" data-a="adj" data-v="adjRest">${st.adjRest >= 0 ? '+' : ''}${st.adjRest} kcal</button></div></section>
@@ -1863,7 +1879,7 @@ const ACT = {
   savedate() { const v = ($('#fdate') || {}).value; if (!v) { toast('Pick a date first.'); return; } S.settings.fightDate = v; S.settings.campLen = Math.max(S.settings.campLen || 1, weeksOut()); save(); render(); toast('Fight date saved. The camp has been re-planned around it.'); },
   fmt(o) { S.settings.roundLen = +o.v; save(); render(); },
   wi(o) { S.settings.weighIn = o.v; save(); render(); },
-  fw() { openNum({ title: 'Fight weight target', sub: 'What you want to weigh in at. Get there by leaning out, never by dehydrating.', val: S.settings.fightWeight || curBW(), step: .5, big: 2, min: 40, fmt: 'n', target: { t: 'fw' } }); }
+  fw() { openNum({ title: 'Fight weight target', sub: 'What you want to weigh in at. Get there by leaning out, never by dehydrating.', val: fwTarget() || curBW(), step: .5, big: 2, min: 40, fmt: 'n', target: { t: 'fw' } }); }
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
