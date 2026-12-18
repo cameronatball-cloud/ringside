@@ -438,9 +438,9 @@ function mainRest(tag, p) {
   return p >= .85 ? 210 : p >= .75 ? 180 : 150;
 }
 const LIFTS = {
-  trap: { name: 'Trap bar deadlift', eq: 'trap', inc: 5, alts: ['Back squat', 'Conventional deadlift'], con: 'Contrast weeks: after each back-off set rest 3 to 4 min, then do one set of the box jumps (A1). The heavy pull primes the jump.' },
-  bench: { name: 'Bench press', eq: 'bb', inc: 2.5, alts: ['DB bench press', 'Machine chest press'] },
-  chin: { name: 'Weighted pull-up', eq: 'add', inc: 2.5, alts: ['Weighted chin-up', 'Lat pulldown'] }
+  trap: { name: 'Trap bar deadlift', eq: 'trap', inc: 5, alts: ['Back squat', 'Conventional deadlift'], con: 'Contrast weeks: after each back-off set rest 3 to 4 min, then do one set of the broad jumps (A1). The heavy pull primes the jump.' },
+  bench: { name: 'Bench press', eq: 'bb', inc: 2.5, alts: ['DB bench press', 'Floor press'] },
+  chin: { name: 'Weighted pull-up', eq: 'add', inc: 2.5, alts: ['Weighted chin-up', 'Weighted wide-grip pull-up'] }
 };
 const W = text => ({ k: 'warm', text });
 const SKIP_IN = () => ({ k: 'cond', fn: () => ({ name: 'Skip warm-up', desc: '3 min easy skipping, building to quick feet in the last 30 s.', plan: { segs: [['Skip', 180, 'w']] } }) });
@@ -456,7 +456,7 @@ const P = (g, id, name, o = {}) => ({ k: 'power', g, id, name, ...o });
 const R = (g, id, name, o = {}) => ({ k: 'rep', g, id, name, ...o });
 const C = fn => ({ k: 'cond', fn });
 const NECK = g => A(g, 'neck', 'Neck strength', { unit: 's', wk: wk('3x15 3x15 3x15 3x15 2x15 2x15 2x15 2x10 2x10 1x10'), rest: 60, note: 'Front, back, left, right with a hand, towel or harness. Build effort from about 30% early to 80% by the power block. Never after sparring. Builds real strength; whether it prevents concussion is unproven.' });
-const WARM = 'Band pull-aparts ×15, band external rotations ×12 each arm, 10 scap push-ups, wrist circles and light plate wrist curls ×15, neck nods and turns ×10, pogo hops ×20. Then 2 lighter sets of the first lift.';
+const WARM = 'Arm circles and light DB external rotations ×12 each arm, scap pull-ups ×8, 10 scap push-ups, wrist circles and light plate wrist curls ×15, neck nods and turns ×10, pogo hops ×20. Then 2 lighter sets of the first lift.';
 const opl = () => Math.max(20, r25(S.e1rm.trap * .15));
 const spdLoad = () => Math.max(20, r25(S.e1rm.bench * .55));
 
@@ -464,21 +464,21 @@ const spdLoad = () => Math.max(20, r25(S.e1rm.bench * .55));
 function g1(c) {
   const con = c.w === 5 || c.w === 4;
   return [SKIP_IN(), FISTS(), W(WARM),
-    P('A1', 'boxjump', 'Box jump', { wk: wk('3x3 3x3 3x3 3x3 2x3 3x3 3x3 2x3 2x3 -'), rest: 0, note: con ? 'Contrast week: do each set 3 to 4 min after a trap bar back-off set, then tick it here.' : '' }),
-    P('A2', 'mbscoop', 'Rotational med ball scoop toss', { each: true, wk: wk('3x4 3x4 3x4 3x4 2x4 4x4 4x4 2x3 2x3 -'), rest: 90, note: '4 to 6 kg ball, side-on to a wall.' }),
+    P('A1', 'boxjump', 'Broad jump', { wk: wk('3x3 3x3 3x3 3x3 2x3 3x3 3x3 2x3 2x3 -'), rest: 0, note: con ? 'Contrast week: do each set 3 to 4 min after a trap bar back-off set, then tick it here.' : '' }),
+    P('A2', 'mbscoop', 'Explosive landmine rotation', { eq: 'kg', each: true, wk: wk('3x4 3x4 3x4 3x4 2x4 4x4 4x4 2x3 2x3 -'), start: 15, inc: 2.5, rest: 90, note: '' }),
     M('B', 'trap'),
     A('C1', 'rfess', 'Rear-foot elevated split squat', { eq: 'db', each: true, wk: wk('3x6-8 3x6-8 3x6-8 3x6-8 2x6-8 2x5-6 2x5-6 2x5 - -'), start: 24, inc: 2, rest: 0 }),
     A('C2', 'nordic', 'Nordic hamstring curl', { wk: wk('3x4-6 3x4-6 3x4-6 3x4-6 2x4 2x4-5 2x4-5 2x3 - -'), rest: 120, note: 'Protects the hamstrings that drive your punches.' }),
-    A('D1', 'pallof', 'Pallof press with rotation', { eq: 'cable', each: true, wk: wk('3x8-10 3x8-10 3x8-10 3x8-10 2x8 2x8-10 2x8-10 2x8 2x8 -'), start: 15, rest: 0 }),
+    A('D1', 'pallof', 'Half-kneeling landmine anti-rotation press', { eq: 'kg', each: true, wk: wk('3x8-10 3x8-10 3x8-10 3x8-10 2x8 2x8-10 2x8-10 2x8 2x8 -'), start: 15, inc: 2.5, rest: 0 }),
     NECK('D2')];
 }
 // Session 2: hand speed. Low volume, maximum intent. From F3 it goes on the morning of a sparring day.
 function g2(c) {
   return [SKIP_IN(), FISTS(), W(WARM),
-    P('A', 'hops', 'Hurdle hops', { names: { b: 'Hurdle hops', s: 'Lateral bounds, reactive', t: 'Lateral bounds' }, wk: wk('3x5 3x5 3x5 3x5 2x5 3x5 3x5 2x4 2x4 -'), rest: 75, note: 'This is footwork power.' }),
+    P('A', 'hops', 'Tuck jumps', { wk: wk('3x5 3x5 3x5 3x5 2x5 3x5 3x5 2x4 2x4 -'), rest: 75, note: 'This is footwork power.' }),
     P('B', 'jsquat', 'Jump squat', { eq: 'bb', wk: wk('3x4 3x4 3x4 3x4 2x4 4x4 4x4 3x3 3x3 -'), start: opl(), rest: 120, note: 'The load that still lets you jump about 20 cm. Raise it only if every rep stays explosive.' }),
     P('C1', 'speedbench', 'Speed bench press', { eq: 'bb', wk: wk('3x4 3x4 3x4 3x4 2x4 4x3 4x3 3x3 3x3 -'), start: spdLoad(), rest: 0, note: 'About 55% of your max. Bar speed at heavy loads tracks hand speed.' }),
-    P('C2', 'mbshot', 'Med ball shot-put throw', { each: true, wk: wk('3x4 3x4 3x4 3x4 2x4 4x4 4x4 3x3 3x3 -'), rest: 90, note: '4 to 6 kg ball, into a wall.' }),
+    P('C2', 'mbshot', 'Plyo push-up', { wk: wk('3x4 3x4 3x4 3x4 2x4 4x4 4x4 3x3 3x3 -'), rest: 90, note: 'Hands leave the floor every rep. Elevate the hands on a bench if you lose speed.' }),
     A('D', 'landmine', 'Landmine punch press', { eq: 'kg', each: true, wk: wk('3x6 3x6 3x6 3x6 2x5 3x4-5 3x4-5 2x3 2x3 -'), start: 25, rest: 90 }),
     M('E', 'chin'),
     NECK('F')];
@@ -488,17 +488,17 @@ function g3(c) {
   return [SKIP_IN(), FISTS(), W(WARM),
     M('A', 'bench'),
     A('B1', 'incdb', 'Incline DB press, 30°', { eq: 'db', wk: wk('3x8-10 3x8-10 4x8-10 4x8-10 2x8-10 3x8-10 3x8-10 2x8-10 2x8-10 -'), start: 34, inc: 2, rest: 0 }),
-    A('B2', 'csrow', 'Chest-supported row', { eq: 'machine', wk: wk('3x8-10 3x8-10 3x8-10 4x8-10 2x8-10 4x8-10 4x8-10 2x8-10 1x8-10 -'), start: 70, rest: 120 }),
-    A('C1', 'pulldown', 'Wide-grip lat pulldown', { eq: 'machine', wk: wk('3x10-12 3x10-12 4x10-12 4x10-12 2x10-12 3x10-12 4x10-12 - - -'), start: 70, rest: 0, note: 'Width for the V-taper.' }),
-    A('C2', 'cfly', 'Low-to-high cable fly', { eq: 'cable', wk: wk('3x12-15 3x12-15 3x12-15 3x12-15 1x12-15 2x12-15 2x12-15 - 1x12-15 -'), start: 12.5, rest: 90 }),
-    A('D1', 'latc', 'Cable lateral raise', { eq: 'cable', wk: wk('3x12-15 4x12-15 5x12-15 5x12-15 3x12-15 5x12-15 5x12-15 3x12-15 3x12-15 -'), start: 10, inc: 1.25, rest: 0 }),
-    A('D2', 'facepull', 'Face pull', { eq: 'cable', wk: wk('3x15 3x15 4x15 4x15 2x15 4x15 4x15 2x15 2x15 -'), start: 22.5, rest: 75, note: 'Keeps your shoulders healthy through thousands of punches.' }),
+    A('B2', 'csrow', 'Chest-supported DB row', { eq: 'db', wk: wk('3x8-10 3x8-10 3x8-10 4x8-10 2x8-10 4x8-10 4x8-10 2x8-10 1x8-10 -'), start: 30, inc: 2, rest: 120 }),
+    A('C1', 'pulldown', 'Wide-grip pull-up', { eq: 'add', wk: wk('3x6-10 3x6-10 4x6-10 4x6-10 2x6-10 3x6-10 4x6-10 - - -'), start: 0, inc: 2.5, rest: 0, note: 'Width for the V-taper. Add weight once you hit the top of the range on every set.' }),
+    A('C2', 'cfly', 'Incline DB fly', { eq: 'db', wk: wk('3x12-15 3x12-15 3x12-15 3x12-15 1x12-15 2x12-15 2x12-15 - 1x12-15 -'), start: 14, inc: 2, rest: 90 }),
+    A('D1', 'latc', 'Lean-away DB lateral raise', { eq: 'db', each: true, wk: wk('3x12-15 4x12-15 5x12-15 5x12-15 3x12-15 5x12-15 5x12-15 3x12-15 3x12-15 -'), start: 10, inc: 2, rest: 0 }),
+    A('D2', 'facepull', 'Prone DB face pull', { eq: 'db', wk: wk('3x15 3x15 4x15 4x15 2x15 4x15 4x15 2x15 2x15 -'), start: 6, inc: 2, rest: 75, note: 'Keeps your shoulders healthy through thousands of punches.' }),
     A('E1', 'ezcurl', 'EZ bar curl', { eq: 'bb', wk: wk('- - - - - - - 3x8-12 3x8-12 -'), start: 35, rest: 0 }),
-    A('E2', 'ohtri', 'Overhead cable triceps extension', { eq: 'cable', wk: wk('- - - - - - - 2x10-12 2x10-12 -'), start: 30, rest: 75 }),
+    A('E2', 'ohtri', 'Overhead EZ bar triceps extension', { eq: 'bb', wk: wk('- - - - - - - 2x10-12 2x10-12 -'), start: 25, inc: 2.5, rest: 75 }),
     A('F1', 'hammer', 'Hammer curl', { eq: 'db', wk: wk('- - - - - - - 2x10-12 - -'), start: 18, inc: 2, rest: 0 }),
-    A('F2', 'pushdown', 'Rope pushdown', { eq: 'cable', wk: wk('- - - - - - - 2x10-12 - -'), start: 32.5, rest: 60 }),
+    A('F2', 'pushdown', 'Dip, upright for triceps', { eq: 'add', wk: wk('- - - - - - - 2x10-12 - -'), start: 0, inc: 2.5, rest: 60 }),
     A('G1', 'latdb', 'DB lateral raise', { eq: 'db', wk: wk('- - - - - - - 2x12-15 - -'), start: 12, inc: 2, rest: 0 }),
-    A('G2', 'rdfly', 'Rear delt fly', { eq: 'cable', wk: wk('- - - - - - - 2x12-15 1x12-15 -'), start: 10, inc: 1.25, rest: 60 }),
+    A('G2', 'rdfly', 'Bent-over DB rear delt fly', { eq: 'db', wk: wk('- - - - - - - 2x12-15 1x12-15 -'), start: 8, inc: 2, rest: 60 }),
     SKIP_OUT(c)];
 }
 // Session 4: shoulders and arms. F10 to F4 only.
@@ -506,24 +506,24 @@ function g4(c) {
   return [SKIP_IN(), FISTS(), W(WARM),
     A('A', 'dbpress', 'Seated DB shoulder press', { eq: 'db', wk: wk('3x8-10 3x8-10 3x8-10 3x8-10 2x8-10 - - - - -'), start: 28, inc: 2, rest: 120, note: 'Dropped from the power block, when the bag takes over the front delts.' }),
     A('B1', 'latdb', 'DB lateral raise', { eq: 'db', wk: wk('4x12-20 4x12-20 5x12-20 5x12-20 3x12-20 5x12-20 5x12-20 - - -'), start: 12, inc: 2, rest: 0 }),
-    A('B2', 'rdfly', 'Rear delt fly', { eq: 'cable', wk: wk('3x12-15 3x12-15 4x12-15 4x12-15 2x12-15 4x12-15 4x12-15 - - -'), start: 10, inc: 1.25, rest: 75 }),
+    A('B2', 'rdfly', 'Bent-over DB rear delt fly', { eq: 'db', wk: wk('3x12-15 3x12-15 4x12-15 4x12-15 2x12-15 4x12-15 4x12-15 - - -'), start: 8, inc: 2, rest: 75 }),
     A('C1', 'ezcurl', 'EZ bar curl', { eq: 'bb', wk: wk('3x8-12 3x8-12 4x8-12 4x8-12 2x8-12 4x8-12 4x8-12 - - -'), start: 35, rest: 0 }),
-    A('C2', 'ohtri', 'Overhead cable triceps extension', { eq: 'cable', wk: wk('3x10-12 4x10-12 4x10-12 4x10-12 2x10-12 3x10-12 3x10-12 - - -'), start: 30, rest: 90 }),
+    A('C2', 'ohtri', 'Overhead EZ bar triceps extension', { eq: 'bb', wk: wk('3x10-12 4x10-12 4x10-12 4x10-12 2x10-12 3x10-12 3x10-12 - - -'), start: 25, inc: 2.5, rest: 90 }),
     A('D1', 'incurl', 'Incline DB curl', { eq: 'db', wk: wk('3x10-12 3x10-12 3x10-12 4x10-12 2x10-12 4x10-12 4x10-12 - - -'), start: 14, inc: 2, rest: 0 }),
-    A('D2', 'pushdown', 'Rope pushdown', { eq: 'cable', wk: wk('3x10-12 3x10-12 4x10-12 4x10-12 2x10-12 3x10-12 3x10-12 - - -'), start: 32.5, rest: 75 }),
+    A('D2', 'pushdown', 'Dip, upright for triceps', { eq: 'add', wk: wk('3x10-12 3x10-12 4x10-12 4x10-12 2x10-12 3x10-12 3x10-12 - - -'), start: 0, inc: 2.5, rest: 75 }),
     A('E1', 'hammer', 'Hammer curl', { eq: 'db', wk: wk('2x10-12 2x10-12 2x10-12 2x10-12 1x10-12 2x10-12 2x10-12 - - -'), start: 18, inc: 2, rest: 0 }),
-    A('E2', 'wroll', 'Wrist roller', { unit: 's', wk: wk('2x30 2x30 2x30 2x30 1x30 2x30 2x30 - - -'), rest: 60, note: 'Strong wrists protect your hands.' }),
+    A('E2', 'wroll', 'Heavy DB hold', { eq: 'db', unit: 's', start: 36, wk: wk('2x30 2x30 2x30 2x30 1x30 2x30 2x30 - - -'), rest: 60, note: 'Grip and wrist strength to protect your hands.' }),
     SKIP_OUT(c)];
 }
 // Session 5: upper pump, the second weekly hit on delts, arms, chest and back. F10 to F4 only.
 function g5(c) {
-  return [SKIP_IN(), FISTS(), W('Band pull-aparts ×15, 1 light set of each exercise.'),
-    A('A1', 'latc2', 'Cable lateral raise, behind the back', { eq: 'cable', wk: wk('3x15-20 4x15-20 4x15-20 5x15-20 2x15-20 4x15-20 4x15-20 - - -'), start: 7.5, inc: 1.25, rest: 0 }),
-    A('A2', 'revpec', 'Reverse pec deck', { eq: 'machine', wk: wk('2x15 3x15 3x15 4x15 2x15 3x15 3x15 - - -'), start: 40, rest: 60 }),
-    A('B1', 'preacher', 'Machine preacher curl', { eq: 'machine', wk: wk('3x12-15 4x12-15 4x12-15 5x12-15 3x12-15 4x12-15 4x12-15 - - -'), start: 30, rest: 0 }),
-    A('B2', 'pushdown2', 'Single-arm cable pushdown', { eq: 'cable', each: true, wk: wk('3x12-15 3x12-15 3x12-15 4x12-15 2x12-15 3x12-15 2x12-15 - - -'), start: 15, rest: 60 }),
-    A('C1', 'csrow2', 'Chest-supported row', { eq: 'machine', wk: wk('- 2x10-12 2x10-12 3x10-12 1x10-12 3x10-12 3x10-12 - - -'), start: 60, rest: 0 }),
-    A('C2', 'pecdeck', 'Pec deck', { eq: 'machine', wk: wk('2x12-15 3x12-15 3x12-15 4x12-15 2x12-15 3x12-15 2x12-15 - - -'), start: 50, rest: 60 }),
+  return [SKIP_IN(), FISTS(), W('Arm circles, scap pull-ups ×8, 1 light set of each exercise.'),
+    A('A1', 'latc2', 'Side-lying DB lateral raise', { eq: 'db', each: true, wk: wk('3x15-20 4x15-20 4x15-20 5x15-20 2x15-20 4x15-20 4x15-20 - - -'), start: 6, inc: 2, rest: 0 }),
+    A('A2', 'revpec', 'Chest-supported DB rear delt fly', { eq: 'db', wk: wk('2x15 3x15 3x15 4x15 2x15 3x15 3x15 - - -'), start: 8, inc: 2, rest: 60 }),
+    A('B1', 'preacher', 'EZ bar spider curl', { eq: 'bb', wk: wk('3x12-15 4x12-15 4x12-15 5x12-15 3x12-15 4x12-15 4x12-15 - - -'), start: 25, inc: 2.5, rest: 0 }),
+    A('B2', 'pushdown2', 'EZ bar skull crusher', { eq: 'bb', wk: wk('3x12-15 3x12-15 3x12-15 4x12-15 2x12-15 3x12-15 2x12-15 - - -'), start: 25, inc: 2.5, rest: 60 }),
+    A('C1', 'csrow2', 'One-arm DB row', { eq: 'db', each: true, wk: wk('- 2x10-12 2x10-12 3x10-12 1x10-12 3x10-12 3x10-12 - - -'), start: 34, inc: 2, rest: 0 }),
+    A('C2', 'pecdeck', 'Flat DB fly', { eq: 'db', wk: wk('2x12-15 3x12-15 3x12-15 4x12-15 2x12-15 3x12-15 2x12-15 - - -'), start: 16, inc: 2, rest: 60 }),
     A('D', 'hleg', 'Hanging leg raise', { wk: wk('2x10-15 3x10-15 3x10-15 3x10-15 2x10-15 3x10-15 3x10-15 - - -'), rest: 60, note: 'Joshua’s own core staple.' }),
     SKIP_OUT(c)];
 }
@@ -538,24 +538,24 @@ function handPrep(c, g, onlyPower) {
 }
 const rounds = () => ({ n: S.settings.rounds || 3, len: S.settings.roundLen || 120 });
 function en(c) {
-  const F = c.w, it = [W('5 min easy on the bike, building to a few hard 10 s bursts.')];
-  if (F >= 4) { const reps = { 10: 4, 9: 4, 8: 4, 7: 5, 6: 3, 5: 5, 4: 4 }[Math.min(F, 10)]; it.push(C(() => ({ name: 'Aerobic intervals', desc: `${reps} × 4 min at RPE 8 to 9 (about 90–95% of max heart rate), 3 min easy between. Bike preferred.`, target: 'The engine for the whole fight. A bout is about three-quarters aerobic, and this format raised VO2max 6–8% in trained men.', plan: { rounds: reps, segs: [['Hard', 240, 'w'], ['Easy', 180, 'r']] } }))); }
-  else if (F === 3) { const { n, len } = rounds(); it.push(C(() => ({ name: 'Fight rounds', desc: `${n + 1} rounds of ${fmtT(len)} on the bag at fight pace: 20 s hard, 10 s sharp jab, repeat. 1 min rest. One round more than the fight.`, target: 'The fight rehearsed, with a round to spare. Fit it around your coach’s sessions.', plan: { rounds: n + 1, segs: [['Fight pace', len, 'w'], ['Rest', 60, 'r']] } }))); }
-  else it.push(C(() => ({ name: 'Speed endurance', desc: '6 × 30 s all-out, 3 min easy. Bike or bag. Last hard conditioning: by Wednesday 10 days out.', target: 'Keeps the top end sharp while volume drops.', plan: { rounds: 6, segs: [['All-out', 30, 'w'], ['Easy', 180, 'r']] } })));
+  const F = c.w, it = [W('5 min easy jog, building to a few hard 10 s strides.')];
+  if (F >= 4) { const reps = { 10: 4, 9: 4, 8: 4, 7: 5, 6: 3, 5: 5, 4: 4 }[Math.min(F, 10)]; it.push(C(() => ({ name: 'Aerobic intervals', desc: `${reps} × 4 min at RPE 8 to 9 (about 90–95% of max heart rate), 3 min easy jog or walk between. Run it on a flat road, field or a long gentle hill.`, target: 'The engine for the whole fight. A bout is about three-quarters aerobic, and this format raised VO2max 6–8% in trained men.', plan: { rounds: reps, segs: [['Hard', 240, 'w'], ['Easy', 180, 'r']] } }))); }
+  else if (F === 3) { const { n, len } = rounds(); it.push(C(() => ({ name: 'Fight rounds', desc: `${n + 1} rounds of ${fmtT(len)} on a bag if you can get to one, otherwise shadow boxing, at fight pace: 20 s hard, 10 s sharp jab, repeat. 1 min rest. One round more than the fight.`, target: 'The fight rehearsed, with a round to spare. Fit it around your coach’s sessions.', plan: { rounds: n + 1, segs: [['Fight pace', len, 'w'], ['Rest', 60, 'r']] } }))); }
+  else it.push(C(() => ({ name: 'Speed endurance', desc: '6 × 30 s all-out runs, 3 min easy walk. Last hard conditioning: by Wednesday 10 days out.', target: 'Keeps the top end sharp while volume drops.', plan: { rounds: 6, segs: [['All-out', 30, 'w'], ['Easy', 180, 'r']] } })));
   return it;
 }
 // Engine B: a second weekly engine session. 3-min intervals in the ramp, then buffer rounds in the power block.
 function eb(c) {
-  const F = c.w, it = [W('5 min easy on the bike, then 2 × 10 s quick spins.')];
-  if (F >= 6) { const reps = { 10: 4, 9: 4, 8: 5, 7: 6, 6: 3 }[Math.min(F, 10)]; it.push(C(() => ({ name: '3-minute intervals', desc: `${reps} × 3 min at RPE 9, 2 min easy between. Bike or rower.`, target: 'Pushes VO2max from a second angle, a touch harder than Engine A.', plan: { rounds: reps, segs: [['Hard', 180, 'w'], ['Easy', 120, 'r']] } }))); }
-  else { const reps = F === 4 ? 6 : 5; it.push(C(() => ({ name: 'Buffer rounds', desc: `${reps} × 2 min at RPE 8, 3 min easy between. On the bike, not the bag.`, target: 'Teaches you to hold output while your legs and lungs burn.', plan: { rounds: reps, segs: [['Hard', 120, 'w'], ['Easy', 180, 'r']] } }))); }
+  const F = c.w, it = [W('5 min easy jog, then 2 × 10 s quick strides.')];
+  if (F >= 6) { const reps = { 10: 4, 9: 4, 8: 5, 7: 6, 6: 3 }[Math.min(F, 10)]; it.push(C(() => ({ name: '3-minute intervals', desc: `${reps} × 3 min at RPE 9, 2 min easy jog between. Running.`, target: 'Pushes VO2max from a second angle, a touch harder than Engine A.', plan: { rounds: reps, segs: [['Hard', 180, 'w'], ['Easy', 120, 'r']] } }))); }
+  else { const reps = F === 4 ? 6 : 5; it.push(C(() => ({ name: 'Buffer rounds', desc: `${reps} × 2 min at RPE 8, 3 min easy jog between. Running.`, target: 'Teaches you to hold output while your legs and lungs burn.', plan: { rounds: reps, segs: [['Hard', 120, 'w'], ['Easy', 180, 'r']] } }))); }
   return it;
 }
 function sp(c) {
   const F = c.w;
-  if (F <= 5) return [W('5 min easy on the bike, then 3 × 6 s build-ups.'), C(() => ({ name: 'Repeated sprints', desc: '3 sets of 6 × 6 s all-out, 24 s easy. 4 min easy between sets. Bike.', target: 'Repeat-burst ability: the flurries late in a round.', plan: { sets: 3, rounds: 6, segs: [['Sprint', 6, 'w'], ['Easy', 24, 'r']], setRest: 240 } }))];
+  if (F <= 5) return [W('5 min easy jog, drills, then 3 × 6 s build-up sprints.'), C(() => ({ name: 'Repeated sprints', desc: '3 sets of 6 × 6 s all-out, 24 s easy. 4 min walk between sets. Short shuttle sprints, about 30 m.', target: 'Repeat-burst ability: the flurries late in a round.', plan: { sets: 3, rounds: 6, segs: [['Sprint', 6, 'w'], ['Easy', 24, 'r']], setRest: 240 } }))];
   const reps = { 10: 6, 9: 6, 8: 7, 7: 8, 6: 4 }[Math.min(F, 10)];
-  return [W('5 min easy on the bike, then 3 × 6 s build-ups.'), C(() => ({ name: 'Sprint intervals', desc: `${reps} × 20 s all-out, 2 min easy. Assault bike or bike.`, target: 'Everything you have for 20 s.', plan: { rounds: reps, segs: [['All-out', 20, 'w'], ['Easy', 120, 'r']] } }))];
+  return [W('5 min easy jog, drills, then 3 × 6 s build-up sprints.'), C(() => ({ name: 'Sprint intervals', desc: `${reps} × 20 s all-out, 2 min walk back. Hill sprints are best: uphill is kinder on the hamstrings.`, target: 'Everything you have for 20 s.', plan: { rounds: reps, segs: [['All-out', 20, 'w'], ['Easy', 120, 'r']] } }))];
 }
 function br(c) {
   const F = c.w, sets = F === 5 || F === 4 ? 3 : 2;
@@ -585,12 +585,12 @@ function ss(c) {
 }
 function rw(c) {
   const m = PH(c.w) === 'b' ? 35 : PH(c.w) === 's' ? 30 : 25;
-  return [C(() => ({ name: 'Roadwork', desc: `${m} min easy run or bike. Heart rate about 130 to 150. You should be able to talk.`, target: 'Aerobic base. Easy means easy.', plan: { segs: [['Easy', m * 60, 'r']] } }))];
+  return [C(() => ({ name: 'Roadwork', desc: `${m} min easy run. Heart rate about 130 to 150. You should be able to talk.`, target: 'Aerobic base. Easy means easy.', plan: { segs: [['Easy', m * 60, 'r']] } }))];
 }
 function fp(c) {
   return [SKIP_IN(), FISTS(), W(WARM),
-    P('A1', 'boxjump', 'Box jump', { sets: { f: [2, 3] }, rest: 0 }),
-    P('A2', 'mbscoop', 'Rotational med ball scoop toss', { each: true, sets: { f: [2, 3] }, rest: 90 }),
+    P('A1', 'boxjump', 'Broad jump', { sets: { f: [2, 3] }, rest: 0 }),
+    P('A2', 'mbscoop', 'Explosive landmine rotation', { eq: 'kg', each: true, sets: { f: [2, 3] }, start: 15, inc: 2.5, rest: 90 }),
     P('B', 'jsquat', 'Jump squat', { eq: 'bb', sets: { f: [2, 3] }, start: opl(), rest: 120 }),
     P('C', 'speedbench', 'Speed bench press', { eq: 'bb', sets: { f: [2, 3] }, start: spdLoad(), rest: 120 }),
     NECK('D')];
@@ -611,7 +611,7 @@ const SESS = {
   BR: { num: 'Punch power', tag: 'Bag Rounds', title: 'All-out 3 s punching bursts', mins: 20, type: 'hard', field: true, cardio: true, items: br },
   SB: { num: 'Solo boxing', tag: 'Solo Bag', title: 'Builds your hands for punching volume, then fight-pace rounds', mins: 35, type: 'lift', field: true, cardio: true, items: sb },
   SS: { num: 'Solo boxing', tag: 'Skip & Shadow', title: 'Rope, shadow boxing and hand prep', mins: 25, type: 'lift', field: true, cardio: true, items: ss },
-  RW: { num: 'Aerobic base', tag: 'Roadwork', title: 'Easy run or bike', mins: 35, type: 'lift', field: true, cardio: true, items: rw },
+  RW: { num: 'Aerobic base', tag: 'Roadwork', title: 'Easy run', mins: 35, type: 'lift', field: true, cardio: true, items: rw },
   FP: { num: 'Fight week', tag: 'Primer', title: 'Light and fast, 4 to 5 days out', mins: 25, type: 'lift', items: fp },
   FR: { num: 'Fight week', tag: 'Fight Pace', title: 'The fight rehearsed, 5 to 6 days out', mins: 25, type: 'hard', field: true, cardio: true, items: fr }
 };
@@ -653,41 +653,41 @@ function ctxFor(sid, feel, wk) {
 }
 // How to perform each exercise: the intent label, then the cue. From the fight camp execution research.
 const HOW = {
-  boxjump: ['Explosive', 'Swing the arms and jump as high as you can, every rep. Land soft and quiet, step down, reset. Stop the set if jumps get lower.'],
-  mbscoop: ['Explosive', 'Load the back hip, then rip it: legs, hips, then arms. Throw through the wall as hard as you can. Reset fully before the next rep.'],
-  hops: ['Explosive', 'Hot floor: stiff ankles, touch and go, as little ground time as possible. Stop when contacts get slow or loud.'],
+  boxjump: ['Explosive', 'Swing the arms, jump as far as you can and stick the landing in a quarter squat. Reset fully between reps.'],
+  mbscoop: ['Explosive', 'Side-on to the landmine, hold the bar end at the hip. Drive off the back foot and whip the bar across your body to the other hip, as fast as you can. Control it to a stop.'],
+  hops: ['Bouncy', 'Jump and pull the knees to the chest, land on the balls of the feet and rebound straight away. Short ground contacts.'],
   jsquat: ['Light and explosive', 'Quick dip, jump as high as you can, land soft, reset. Every rep at max speed. Stop the set the moment a rep feels slower.'],
   speedbench: ['Light and explosive', 'Lower fast but controlled, then blast the bar up as fast as you can. Crisp reps only: stop before any rep slows down.'],
-  mbshot: ['Explosive', 'Fighting stance, drive off the back foot, turn the hip through and punch the ball out as far and fast as you can. Reset each rep.'],
+  mbshot: ['Explosive', 'Lower fast, then push the floor away so hard your hands leave the ground. Land soft and go again. Every rep at full speed.'],
   landmine: ['Explosive', 'Back foot drives, hip turns, punch the bar up and out like a straight right. Control it back down.'],
   trap: ['Heavy and fast', 'Brace hard, push the floor away and stand up as fast as you can. Stop 1 to 2 reps short of failure: no grinding.'],
   bench: ['Heavy and fast', 'Lower under control, touch the chest, hold 1 s dead still, then drive up as fast as you can. Stop 1 to 2 reps short of failure.'],
   chin: ['Fast up, slow down', 'From a dead hang pull as fast as you can, chest to the bar. Lower in 2 s to a full stretch. Stop 1 to 2 reps short of failure.'],
   rfess: ['Slow down, drive up', '2 to 3 s down to a deep stretch, knee forward, front heel down. Drive up hard. Stop 1 to 2 reps short of failure.'],
   nordic: ['Slow down', 'Hips locked straight. Lower as slowly as you can and fight every inch, then catch yourself and push back up. Quality over reps.'],
-  pallof: ['Controlled', 'Brace like you’re taking a body shot. Press out, resist the pull, rotate under control. No swinging.'],
+  pallof: ['Controlled', 'Half-kneeling side-on to the landmine, bar end at your chest. Press out and hold 1 s without letting it twist you. Brace like you’re taking a body shot.'],
   neck: ['Hold', 'Neutral neck. Build the push over 2 s, hold hard but pain-free, then ease off slowly.'],
   incdb: ['Slow down, pause in the stretch', '3 s down to a deep chest stretch, pause 1 s, press up hard. Last set to 0 to 1 reps short of failure.'],
-  csrow: ['Squeeze, slow down', 'Pull the elbows back hard and squeeze 1 s. Lower in 2 to 3 s and let the shoulder blades spread fully at the bottom.'],
-  pulldown: ['Fast down, slow up', 'Start from a full stretch, drive the elbows down to your ribs fast, then 2 to 3 s back up to a dead stretch.'],
-  cfly: ['Stretch and squeeze', 'Start low and deep with the arms back for a big stretch, sweep up and together, then 2 to 3 s back to the stretch.'],
-  latc: ['To failure', 'Lead with the elbows, lift smoothly to shoulder height, 2 to 3 s down. Last set to failure, then half reps from the bottom.'],
-  facepull: ['Squeeze', 'Rope to the forehead, elbows high, rotate the fists back and hold 1 s. Control the return.'],
+  csrow: ['Squeeze, slow down', 'Chest on an incline bench. Pull the elbows back hard and squeeze 1 s. Lower in 2 to 3 s and let the shoulder blades spread fully at the bottom.'],
+  pulldown: ['Fast up, slow down', 'Hands wider than shoulders, start from a dead hang. Drive the elbows down to your ribs fast, chest to the bar, then 2 to 3 s down to a full stretch.'],
+  cfly: ['Stretch and squeeze', 'Bench at 30°. Slight bend in the elbows, lower wide into a deep chest stretch for 2 to 3 s, pause 1 s, then squeeze up and together.'],
+  latc: ['To failure', 'Hold a rack or doorframe and lean away. Lead with the elbow to shoulder height, 2 to 3 s down. Last set to failure, then half reps from the bottom.'],
+  facepull: ['Squeeze', 'Face down on an incline bench. Row the dumbbells up to your ears with the elbows high, rotate the fists back and hold 1 s. Control the return.'],
   dbpress: ['Slow down, drive up', 'Lower in 2 to 3 s to ear level for a full stretch, press up hard. Stop 1 to 2 reps short of failure.'],
   latdb: ['To failure, then drop', 'No swinging: up in 1 s to shoulder height, down in 2 to 3 s. Last set to failure, then drop the weight and go again.'],
-  rdfly: ['To failure', 'Light and strict. Sweep the arms out wide, pause 1 s, 2 s back. Last set to failure.'],
+  rdfly: ['To failure', 'Hinge over, chest near parallel. Light and strict: sweep the arms out wide, pause 1 s, 2 s back. Last set to failure.'],
   ezcurl: ['Slow down', 'Elbows pinned, curl up hard, 2 to 3 s down to full extension. No swinging.'],
-  ohtri: ['Stretch', 'Elbows up by your ears. Let the cable pull your hands deep behind your head, hold the stretch 1 s, extend hard. After failure, half reps in the stretch.'],
+  ohtri: ['Stretch', 'Elbows up by your ears. Lower the bar deep behind your head, hold the stretch 1 s, extend hard. After failure, half reps in the stretch.'],
   incurl: ['Stretch, slow down', 'Arms hang behind you for a full biceps stretch. Curl without the elbows moving forward, 3 s down.'],
-  pushdown: ['Controlled', 'Elbows pinned, push down and spread the rope at the bottom, 2 s back up to a full bend.'],
+  pushdown: ['Controlled', 'Body upright on the dip bars so the triceps do the work. Lower in 2 s to about 90°, lock out hard at the top.'],
   hammer: ['Slow down', 'Thumbs up, curl hard, 2 to 3 s down to full extension. No swinging.'],
-  wroll: ['Burn', 'Arms straight out, smooth full wrist turns up and down until the forearms burn. No shrugging.'],
-  latc2: ['Stretch, to failure', 'Cable behind you, start with the hand across your body for a stretch. Raise to shoulder height, 2 to 3 s down. Failure, then half reps in the stretch.'],
-  revpec: ['To failure', 'Arms long, sweep back until the hands line up with your body, pause 1 s, 2 s back. Last set to failure.'],
-  preacher: ['Stretch, to failure', 'Curl up hard, 3 s down into the bottom stretch, don’t bounce out of it. After failure, half reps at the bottom.'],
-  pushdown2: ['To failure', 'Elbow pinned to your side, full lockout, 2 s back to a full bend. Last set to failure.'],
-  pecdeck: ['Stretch and squeeze', 'Chest up, deep stretch with a 1 s pause, squeeze together hard, 2 to 3 s back.'],
-  csrow2: ['Squeeze, slow down', 'Full stretch at the bottom, drive the elbows back hard and squeeze 1 s. Last set to failure.'],
+  wroll: ['Crush it', 'Heaviest dumbbells you can hold, standing tall, shoulders down. Squeeze the handles as hard as you can for the full time.'],
+  latc2: ['Stretch, to failure', 'Lie on your side on an incline bench. Raise from across your body to just above horizontal, 2 to 3 s down. Failure, then half reps in the stretch.'],
+  revpec: ['To failure', 'Chest on an incline bench, arms long. Sweep back until the hands line up with your body, pause 1 s, 2 s back. Last set to failure.'],
+  preacher: ['Squeeze, to failure', 'Chest on an incline bench, arms hanging straight down. Curl up and squeeze hard at the top for 1 s, 3 s down. After failure, half reps.'],
+  pushdown2: ['Stretch, to failure', 'Lower the bar behind your head, not to your forehead, for a deep stretch. 2 s down, extend hard. Last set to failure.'],
+  pecdeck: ['Stretch and squeeze', 'Chest up, lower wide into a deep stretch with a 1 s pause, squeeze together hard, 2 to 3 s back.'],
+  csrow2: ['Squeeze, slow down', 'Hand and knee on a bench. Full stretch at the bottom, drive the elbow back to the hip and squeeze 1 s. Last set to failure.'],
   fistpu: ['Controlled', 'Fists on a mat or carpet, weight on the first two knuckles, wrists dead straight. Body in one line, chest to your fists, press up. Stop each set 1 to 2 reps short of failure.'],
   hleg: ['Controlled', 'Dead hang, shoulders active. Curl the pelvis up and raise straight legs to hip height or higher with no swing, 2 s down. Stop 1 to 2 reps short.'],
   wcurl: ['Burn', 'Forearm on your thigh, full range, slow and smooth, until the forearm burns.'],
@@ -727,7 +727,7 @@ function howOf(it) {
 const howHTML = it => { const h = howOf(it); return h ? `<div class="how"><b>${esc(h[0])}</b>${esc(h[1])}</div>` : ''; };
 const CUE = {
   rfess: 'Back foot on the bench, front shin close to vertical. 2 s down, drive up through the front heel.',
-  pallof: 'Side-on to the cable. Press out, rotate away, hold 1 s, don’t let it twist you back.',
+  pallof: 'Side-on to the landmine. Press out, hold 1 s, don’t let it twist you back.',
   incdb: '2 s down to a deep stretch, then press up and slightly in. Upper chest.',
   csrow: 'Chest on the pad, pull the elbows back, squeeze 1 s at the top.',
   cfly: 'Slight bend in the elbows, sweep low to high, squeeze at the top.',
@@ -739,7 +739,7 @@ const CUE = {
   incurl: 'Arms hang behind your body. No swinging, 2 s down. The long-head stretch builds the peak.',
   pushdown: 'Elbows pinned, spread the rope at the bottom, 2 s up.',
   hammer: 'Thumbs up, elbows pinned to your sides, 2 s down. Forearm and arm thickness.',
-  latc2: 'Cable behind your back, lead with the elbow, 2 s down. Constant tension on the side delt.',
+  latc2: 'Side-lying on an incline bench, lead with the elbow, 2 s down. Constant tension on the side delt.',
   revpec: 'Arms nearly straight, sweep back, squeeze 1 s.',
   preacher: 'Full stretch at the bottom, squeeze at the top, 2 s down.',
   pushdown2: 'One arm at a time, elbow pinned, full lockout.',
@@ -965,7 +965,7 @@ function weekTargets(F) {
 }
 const MU_T = new Proxy({}, { get: (o, m) => weekTargets()[m], ownKeys: () => ['chest', 'back', 'sidedelt', 'reardelt', 'biceps', 'triceps'], getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) });
 const MU_N = { chest: 'Chest', back: 'Back', sidedelt: 'Shoulders', reardelt: 'Rear delts', biceps: 'Biceps', triceps: 'Triceps' };
-const MU_TIP = { chest: 'Session 3 and the pec deck in Session 5 build it.', back: 'Weighted pull-ups, rows and pulldowns: don’t skip Sessions 2 and 3.', sidedelt: 'Side delts make you look wide. Sessions 3, 4 and 5 all hit them.', reardelt: 'Face pulls and rear delt flies keep punching shoulders healthy.', biceps: 'Session 4 and Session 5 carry the arm work.', triceps: 'Session 4 and Session 5 carry the arm work.' };
+const MU_TIP = { chest: 'Session 3 and the DB flies in Session 5 build it.', back: 'Weighted and wide-grip pull-ups and rows: don’t skip Sessions 2 and 3.', sidedelt: 'Side delts make you look wide. Sessions 3, 4 and 5 all hit them.', reardelt: 'Face pulls and rear delt flies keep punching shoulders healthy.', biceps: 'Session 4 and Session 5 carry the arm work.', triceps: 'Session 4 and Session 5 carry the arm work.' };
 function setsLast7() {
   const cnt = {}, now = Date.now();
   S.sessions.filter(s => now - s.end < 7 * 864e5).forEach(s => (s.items || []).forEach(i => { const m = MU[i.id]; if (m && i.sets) cnt[m] = (cnt[m] || 0) + i.sets.length; }));
