@@ -438,7 +438,7 @@ function mainRest(tag, p) {
   return p >= .85 ? 210 : p >= .75 ? 180 : 150;
 }
 const LIFTS = {
-  trap: { name: 'Trap bar deadlift', eq: 'trap', inc: 5, alts: ['Back squat', 'Conventional deadlift'], con: 'Contrast weeks: after each back-off set rest 3 to 4 min, then do one set of the broad jumps (A1). The heavy pull primes the jump.' },
+  trap: { name: 'Trap bar deadlift', eq: 'trap', inc: 5, alts: ['Back squat', 'Conventional deadlift'], con: 'Contrast weeks: after each back-off set rest 3 to 4 min, then do one set of the box jumps (A1). The heavy pull primes the jump.' },
   bench: { name: 'Bench press', eq: 'bb', inc: 2.5, alts: ['DB bench press', 'Floor press'] },
   chin: { name: 'Weighted pull-up', eq: 'add', inc: 2.5, alts: ['Weighted chin-up', 'Weighted wide-grip pull-up'] }
 };
@@ -464,8 +464,8 @@ const spdLoad = () => Math.max(20, r25(S.e1rm.bench * .55));
 function g1(c) {
   const con = c.w === 5 || c.w === 4;
   return [SKIP_IN(), FISTS(), W(WARM),
-    P('A1', 'boxjump', 'Broad jump', { wk: wk('3x3 3x3 3x3 3x3 2x3 3x3 3x3 2x3 2x3 -'), rest: 0, note: con ? 'Contrast week: do each set 3 to 4 min after a trap bar back-off set, then tick it here.' : '' }),
-    P('A2', 'mbscoop', 'Explosive landmine rotation', { eq: 'kg', each: true, wk: wk('3x4 3x4 3x4 3x4 2x4 4x4 4x4 2x3 2x3 -'), start: 15, inc: 2.5, rest: 90, note: '' }),
+    P('A1', 'boxjump', 'Box jump', { wk: wk('3x3 3x3 3x3 3x3 2x3 3x3 3x3 2x3 2x3 -'), rest: 0, note: con ? 'Contrast week: do each set 3 to 4 min after a trap bar back-off set, then tick it here.' : '' }),
+    P('A2', 'mbscoop', 'Rotational med ball scoop toss', { each: true, wk: wk('3x4 3x4 3x4 3x4 2x4 4x4 4x4 2x3 2x3 -'), rest: 90, note: '4 to 6 kg ball, side-on to a solid wall.' }),
     M('B', 'trap'),
     A('C1', 'rfess', 'Rear-foot elevated split squat', { eq: 'db', each: true, wk: wk('3x6-8 3x6-8 3x6-8 3x6-8 2x6-8 2x5-6 2x5-6 2x5 - -'), start: 24, inc: 2, rest: 0 }),
     A('C2', 'nordic', 'Nordic hamstring curl', { wk: wk('3x4-6 3x4-6 3x4-6 3x4-6 2x4 2x4-5 2x4-5 2x3 - -'), rest: 120, note: 'Protects the hamstrings that drive your punches.' }),
@@ -478,7 +478,7 @@ function g2(c) {
     P('A', 'hops', 'Tuck jumps', { wk: wk('3x5 3x5 3x5 3x5 2x5 3x5 3x5 2x4 2x4 -'), rest: 75, note: 'This is footwork power.' }),
     P('B', 'jsquat', 'Jump squat', { eq: 'bb', wk: wk('3x4 3x4 3x4 3x4 2x4 4x4 4x4 3x3 3x3 -'), start: opl(), rest: 120, note: 'The load that still lets you jump about 20 cm. Raise it only if every rep stays explosive.' }),
     P('C1', 'speedbench', 'Speed bench press', { eq: 'bb', wk: wk('3x4 3x4 3x4 3x4 2x4 4x3 4x3 3x3 3x3 -'), start: spdLoad(), rest: 0, note: 'About 55% of your max. Bar speed at heavy loads tracks hand speed.' }),
-    P('C2', 'mbshot', 'Plyo push-up', { wk: wk('3x4 3x4 3x4 3x4 2x4 4x4 4x4 3x3 3x3 -'), rest: 90, note: 'Hands leave the floor every rep. Elevate the hands on a bench if you lose speed.' }),
+    P('C2', 'mbshot', 'Med ball shot-put throw', { each: true, wk: wk('3x4 3x4 3x4 3x4 2x4 4x4 4x4 3x3 3x3 -'), rest: 90, note: '4 to 6 kg ball, into a solid wall.' }),
     A('D', 'landmine', 'Landmine punch press', { eq: 'kg', each: true, wk: wk('3x6 3x6 3x6 3x6 2x5 3x4-5 3x4-5 2x3 2x3 -'), start: 25, rest: 90 }),
     M('E', 'chin'),
     NECK('F')];
@@ -524,7 +524,8 @@ function g5(c) {
     A('B2', 'pushdown2', 'EZ bar skull crusher', { eq: 'bb', wk: wk('3x12-15 3x12-15 3x12-15 4x12-15 2x12-15 3x12-15 2x12-15 - - -'), start: 25, inc: 2.5, rest: 60 }),
     A('C1', 'csrow2', 'One-arm DB row', { eq: 'db', each: true, wk: wk('- 2x10-12 2x10-12 3x10-12 1x10-12 3x10-12 3x10-12 - - -'), start: 34, inc: 2, rest: 0 }),
     A('C2', 'pecdeck', 'Flat DB fly', { eq: 'db', wk: wk('2x12-15 3x12-15 3x12-15 4x12-15 2x12-15 3x12-15 2x12-15 - - -'), start: 16, inc: 2, rest: 60 }),
-    A('D', 'hleg', 'Hanging leg raise', { wk: wk('2x10-15 3x10-15 3x10-15 3x10-15 2x10-15 3x10-15 3x10-15 - - -'), rest: 60, note: 'Joshua’s own core staple.' }),
+    A('D1', 'hleg', 'Hanging leg raise', { wk: wk('2x10-15 3x10-15 3x10-15 3x10-15 2x10-15 3x10-15 3x10-15 - - -'), rest: 0, note: 'Joshua’s own core staple.' }),
+    A('D2', 'abroll', 'Ab wheel rollout', { wk: wk('2x8-12 3x8-12 3x8-12 3x8-12 2x8-12 3x8-12 3x8-12 - - -'), rest: 60, note: 'From the knees. Go to standing rollouts once 3 × 12 is easy.' }),
     SKIP_OUT(c)];
 }
 // Hand prep: wrists and knuckles get ready for punching volume before the coach arrives.
@@ -589,8 +590,8 @@ function rw(c) {
 }
 function fp(c) {
   return [SKIP_IN(), FISTS(), W(WARM),
-    P('A1', 'boxjump', 'Broad jump', { sets: { f: [2, 3] }, rest: 0 }),
-    P('A2', 'mbscoop', 'Explosive landmine rotation', { eq: 'kg', each: true, sets: { f: [2, 3] }, start: 15, inc: 2.5, rest: 90 }),
+    P('A1', 'boxjump', 'Box jump', { sets: { f: [2, 3] }, rest: 0 }),
+    P('A2', 'mbscoop', 'Rotational med ball scoop toss', { each: true, sets: { f: [2, 3] }, rest: 90 }),
     P('B', 'jsquat', 'Jump squat', { eq: 'bb', sets: { f: [2, 3] }, start: opl(), rest: 120 }),
     P('C', 'speedbench', 'Speed bench press', { eq: 'bb', sets: { f: [2, 3] }, start: spdLoad(), rest: 120 }),
     NECK('D')];
@@ -653,12 +654,12 @@ function ctxFor(sid, feel, wk) {
 }
 // How to perform each exercise: the intent label, then the cue. From the fight camp execution research.
 const HOW = {
-  boxjump: ['Explosive', 'Swing the arms, jump as far as you can and stick the landing in a quarter squat. Reset fully between reps.'],
-  mbscoop: ['Explosive', 'Side-on to the landmine, hold the bar end at the hip. Drive off the back foot and whip the bar across your body to the other hip, as fast as you can. Control it to a stop.'],
+  boxjump: ['Explosive', 'Swing the arms and jump as high as you can, every rep. Land soft and quiet on the box, step down, reset. Stop the set if jumps get lower.'],
+  mbscoop: ['Explosive', 'Load the back hip, then rip it: legs, hips, then arms. Throw through the wall as hard as you can. Reset fully before the next rep.'],
   hops: ['Bouncy', 'Jump and pull the knees to the chest, land on the balls of the feet and rebound straight away. Short ground contacts.'],
   jsquat: ['Light and explosive', 'Quick dip, jump as high as you can, land soft, reset. Every rep at max speed. Stop the set the moment a rep feels slower.'],
   speedbench: ['Light and explosive', 'Lower fast but controlled, then blast the bar up as fast as you can. Crisp reps only: stop before any rep slows down.'],
-  mbshot: ['Explosive', 'Lower fast, then push the floor away so hard your hands leave the ground. Land soft and go again. Every rep at full speed.'],
+  mbshot: ['Explosive', 'Fighting stance, drive off the back foot, turn the hip through and punch the ball out as far and fast as you can. Reset each rep.'],
   landmine: ['Explosive', 'Back foot drives, hip turns, punch the bar up and out like a straight right. Control it back down.'],
   trap: ['Heavy and fast', 'Brace hard, push the floor away and stand up as fast as you can. Stop 1 to 2 reps short of failure: no grinding.'],
   bench: ['Heavy and fast', 'Lower under control, touch the chest, hold 1 s dead still, then drive up as fast as you can. Stop 1 to 2 reps short of failure.'],
@@ -690,6 +691,7 @@ const HOW = {
   csrow2: ['Squeeze, slow down', 'Hand and knee on a bench. Full stretch at the bottom, drive the elbow back to the hip and squeeze 1 s. Last set to failure.'],
   fistpu: ['Controlled', 'Fists on a mat or carpet, weight on the first two knuckles, wrists dead straight. Body in one line, chest to your fists, press up. Stop each set 1 to 2 reps short of failure.'],
   hleg: ['Controlled', 'Dead hang, shoulders active. Curl the pelvis up and raise straight legs to hip height or higher with no swing, 2 s down. Stop 1 to 2 reps short.'],
+  abroll: ['Controlled', 'Squeeze the glutes and tuck the pelvis, ribs down. Roll out slowly until your hips start to sag, then pull back with the abs, not the arms. 2 s out. Stop before the lower back arches.'],
   wcurl: ['Burn', 'Forearm on your thigh, full range, slow and smooth, until the forearm burns.'],
   wext: ['Controlled', 'Palm down, lift the back of the hand through full range, 2 s down.'],
   raddev: ['Controlled', 'Hold the handle end, tip the hammer head up and down from the wrist only, forearm still.'],
