@@ -456,7 +456,7 @@ const P = (g, id, name, o = {}) => ({ k: 'power', g, id, name, ...o });
 const R = (g, id, name, o = {}) => ({ k: 'rep', g, id, name, ...o });
 const C = fn => ({ k: 'cond', fn });
 const NECK = g => A(g, 'neck', 'Neck strength', { unit: 's', wk: wk('3x15 3x15 3x15 3x15 2x15 2x15 2x15 2x10 2x10 1x10'), rest: 60, note: 'Front, back, left, right with a hand, towel or harness. Build effort from about 30% early to 80% by the power block. Never after sparring. Builds real strength; whether it prevents concussion is unproven.' });
-const WARM = 'Arm circles and light DB external rotations ×12 each arm, scap pull-ups ×8, 10 scap push-ups, wrist circles and light plate wrist curls ×15, neck nods and turns ×10, pogo hops ×20. Then 2 lighter sets of the first lift.';
+const WARM = 'Band pull-aparts ×15, band external rotations ×12 each arm, scap pull-ups ×8, 10 scap push-ups, wrist circles and light plate wrist curls ×15, neck nods and turns ×10, pogo hops ×20. Then 2 lighter sets of the first lift.';
 const opl = () => Math.max(20, r25(S.e1rm.trap * .15));
 const spdLoad = () => Math.max(20, r25(S.e1rm.bench * .55));
 
@@ -469,7 +469,7 @@ function g1(c) {
     M('B', 'trap'),
     A('C1', 'rfess', 'Rear-foot elevated split squat', { eq: 'db', each: true, wk: wk('3x6-8 3x6-8 3x6-8 3x6-8 2x6-8 2x5-6 2x5-6 2x5 - -'), start: 24, inc: 2, rest: 0 }),
     A('C2', 'nordic', 'Nordic hamstring curl', { wk: wk('3x4-6 3x4-6 3x4-6 3x4-6 2x4 2x4-5 2x4-5 2x3 - -'), rest: 120, note: 'Protects the hamstrings that drive your punches.' }),
-    A('D1', 'pallof', 'Half-kneeling landmine anti-rotation press', { eq: 'kg', each: true, wk: wk('3x8-10 3x8-10 3x8-10 3x8-10 2x8 2x8-10 2x8-10 2x8 2x8 -'), start: 15, inc: 2.5, rest: 0 }),
+    A('D1', 'pallof', 'Band Pallof press with rotation', { each: true, wk: wk('3x8-10 3x8-10 3x8-10 3x8-10 2x8 2x8-10 2x8-10 2x8 2x8 -'), rest: 0, note: 'Progress with a heavier band or by standing further from the anchor.' }),
     NECK('D2')];
 }
 // Session 2: hand speed. Low volume, maximum intent. From F3 it goes on the morning of a sparring day.
@@ -492,7 +492,7 @@ function g3(c) {
     A('C1', 'pulldown', 'Wide-grip pull-up', { eq: 'add', wk: wk('3x6-10 3x6-10 4x6-10 4x6-10 2x6-10 3x6-10 4x6-10 - - -'), start: 0, inc: 2.5, rest: 0, note: 'Width for the V-taper. Add weight once you hit the top of the range on every set.' }),
     A('C2', 'cfly', 'Incline DB fly', { eq: 'db', wk: wk('3x12-15 3x12-15 3x12-15 3x12-15 1x12-15 2x12-15 2x12-15 - 1x12-15 -'), start: 14, inc: 2, rest: 90 }),
     A('D1', 'latc', 'Lean-away DB lateral raise', { eq: 'db', each: true, wk: wk('3x12-15 4x12-15 5x12-15 5x12-15 3x12-15 5x12-15 5x12-15 3x12-15 3x12-15 -'), start: 10, inc: 2, rest: 0 }),
-    A('D2', 'facepull', 'Prone DB face pull', { eq: 'db', wk: wk('3x15 3x15 4x15 4x15 2x15 4x15 4x15 2x15 2x15 -'), start: 6, inc: 2, rest: 75, note: 'Keeps your shoulders healthy through thousands of punches.' }),
+    A('D2', 'facepull', 'Band face pull', { wk: wk('3x15 3x15 4x15 4x15 2x15 4x15 4x15 2x15 2x15 -'), rest: 75, note: 'Keeps your shoulders healthy through thousands of punches.' }),
     A('E1', 'ezcurl', 'EZ bar curl', { eq: 'bb', wk: wk('- - - - - - - 3x8-12 3x8-12 -'), start: 35, rest: 0 }),
     A('E2', 'ohtri', 'Overhead EZ bar triceps extension', { eq: 'bb', wk: wk('- - - - - - - 2x10-12 2x10-12 -'), start: 25, inc: 2.5, rest: 75 }),
     A('F1', 'hammer', 'Hammer curl', { eq: 'db', wk: wk('- - - - - - - 2x10-12 - -'), start: 18, inc: 2, rest: 0 }),
@@ -517,7 +517,7 @@ function g4(c) {
 }
 // Session 5: upper pump, the second weekly hit on delts, arms, chest and back. F10 to F4 only.
 function g5(c) {
-  return [SKIP_IN(), FISTS(), W('Arm circles, scap pull-ups ×8, 1 light set of each exercise.'),
+  return [SKIP_IN(), FISTS(), W('Band pull-aparts ×15, scap pull-ups ×8, 1 light set of each exercise.'),
     A('A1', 'latc2', 'Side-lying DB lateral raise', { eq: 'db', each: true, wk: wk('3x15-20 4x15-20 4x15-20 5x15-20 2x15-20 4x15-20 4x15-20 - - -'), start: 6, inc: 2, rest: 0 }),
     A('A2', 'revpec', 'Chest-supported DB rear delt fly', { eq: 'db', wk: wk('2x15 3x15 3x15 4x15 2x15 3x15 3x15 - - -'), start: 8, inc: 2, rest: 60 }),
     A('B1', 'preacher', 'EZ bar spider curl', { eq: 'bb', wk: wk('3x12-15 4x12-15 4x12-15 5x12-15 3x12-15 4x12-15 4x12-15 - - -'), start: 25, inc: 2.5, rest: 0 }),
@@ -539,24 +539,24 @@ function handPrep(c, g, onlyPower) {
 }
 const rounds = () => ({ n: S.settings.rounds || 3, len: S.settings.roundLen || 120 });
 function en(c) {
-  const F = c.w, it = [W('5 min easy jog, building to a few hard 10 s strides.')];
-  if (F >= 4) { const reps = { 10: 4, 9: 4, 8: 4, 7: 5, 6: 3, 5: 5, 4: 4 }[Math.min(F, 10)]; it.push(C(() => ({ name: 'Aerobic intervals', desc: `${reps} × 4 min at RPE 8 to 9 (about 90–95% of max heart rate), 3 min easy jog or walk between. Run it on a flat road, field or a long gentle hill.`, target: 'The engine for the whole fight. A bout is about three-quarters aerobic, and this format raised VO2max 6–8% in trained men.', plan: { rounds: reps, segs: [['Hard', 240, 'w'], ['Easy', 180, 'r']] } }))); }
+  const F = c.w, it = [W('5 min easy on the bike, building to a few hard 10 s bursts.')];
+  if (F >= 4) { const reps = { 10: 4, 9: 4, 8: 4, 7: 5, 6: 3, 5: 5, 4: 4 }[Math.min(F, 10)]; it.push(C(() => ({ name: 'Aerobic intervals', desc: `${reps} × 4 min at RPE 8 to 9 (about 90–95% of max heart rate), 3 min easy spinning between. Bike preferred: it saves your legs and Achilles for skipping and jumps. Running works too.`, target: 'The engine for the whole fight. A bout is about three-quarters aerobic, and this format raised VO2max 6–8% in trained men.', plan: { rounds: reps, segs: [['Hard', 240, 'w'], ['Easy', 180, 'r']] } }))); }
   else if (F === 3) { const { n, len } = rounds(); it.push(C(() => ({ name: 'Fight rounds', desc: `${n + 1} rounds of ${fmtT(len)} on a bag if you can get to one, otherwise shadow boxing, at fight pace: 20 s hard, 10 s sharp jab, repeat. 1 min rest. One round more than the fight.`, target: 'The fight rehearsed, with a round to spare. Fit it around your coach’s sessions.', plan: { rounds: n + 1, segs: [['Fight pace', len, 'w'], ['Rest', 60, 'r']] } }))); }
-  else it.push(C(() => ({ name: 'Speed endurance', desc: '6 × 30 s all-out runs, 3 min easy walk. Last hard conditioning: by Wednesday 10 days out.', target: 'Keeps the top end sharp while volume drops.', plan: { rounds: 6, segs: [['All-out', 30, 'w'], ['Easy', 180, 'r']] } })));
+  else it.push(C(() => ({ name: 'Speed endurance', desc: '6 × 30 s all-out on the bike, 3 min easy spinning. Last hard conditioning: by Wednesday 10 days out.', target: 'Keeps the top end sharp while volume drops.', plan: { rounds: 6, segs: [['All-out', 30, 'w'], ['Easy', 180, 'r']] } })));
   return it;
 }
 // Engine B: a second weekly engine session. 3-min intervals in the ramp, then buffer rounds in the power block.
 function eb(c) {
-  const F = c.w, it = [W('5 min easy jog, then 2 × 10 s quick strides.')];
-  if (F >= 6) { const reps = { 10: 4, 9: 4, 8: 5, 7: 6, 6: 3 }[Math.min(F, 10)]; it.push(C(() => ({ name: '3-minute intervals', desc: `${reps} × 3 min at RPE 9, 2 min easy jog between. Running.`, target: 'Pushes VO2max from a second angle, a touch harder than Engine A.', plan: { rounds: reps, segs: [['Hard', 180, 'w'], ['Easy', 120, 'r']] } }))); }
-  else { const reps = F === 4 ? 6 : 5; it.push(C(() => ({ name: 'Buffer rounds', desc: `${reps} × 2 min at RPE 8, 3 min easy jog between. Running.`, target: 'Teaches you to hold output while your legs and lungs burn.', plan: { rounds: reps, segs: [['Hard', 120, 'w'], ['Easy', 180, 'r']] } }))); }
+  const F = c.w, it = [W('5 min easy on the bike, then 2 × 10 s quick spins.')];
+  if (F >= 6) { const reps = { 10: 4, 9: 4, 8: 5, 7: 6, 6: 3 }[Math.min(F, 10)]; it.push(C(() => ({ name: '3-minute intervals', desc: `${reps} × 3 min at RPE 9, 2 min easy spinning between. Bike.`, target: 'Pushes VO2max from a second angle, a touch harder than Engine A.', plan: { rounds: reps, segs: [['Hard', 180, 'w'], ['Easy', 120, 'r']] } }))); }
+  else { const reps = F === 4 ? 6 : 5; it.push(C(() => ({ name: 'Buffer rounds', desc: `${reps} × 2 min at RPE 8, 3 min easy spinning between. Bike.`, target: 'Teaches you to hold output while your legs and lungs burn.', plan: { rounds: reps, segs: [['Hard', 120, 'w'], ['Easy', 180, 'r']] } }))); }
   return it;
 }
 function sp(c) {
   const F = c.w;
-  if (F <= 5) return [W('5 min easy jog, drills, then 3 × 6 s build-up sprints.'), C(() => ({ name: 'Repeated sprints', desc: '3 sets of 6 × 6 s all-out, 24 s easy. 4 min walk between sets. Short shuttle sprints, about 30 m.', target: 'Repeat-burst ability: the flurries late in a round.', plan: { sets: 3, rounds: 6, segs: [['Sprint', 6, 'w'], ['Easy', 24, 'r']], setRest: 240 } }))];
+  if (F <= 5) return [W('5 min easy on the bike, then 3 × 6 s build-ups.'), C(() => ({ name: 'Repeated sprints', desc: '3 sets of 6 × 6 s all-out, 24 s easy. 4 min easy between sets. Bike: the 24 s recovery is too short to walk back from a run.', target: 'Repeat-burst ability: the flurries late in a round.', plan: { sets: 3, rounds: 6, segs: [['Sprint', 6, 'w'], ['Easy', 24, 'r']], setRest: 240 } }))];
   const reps = { 10: 6, 9: 6, 8: 7, 7: 8, 6: 4 }[Math.min(F, 10)];
-  return [W('5 min easy jog, drills, then 3 × 6 s build-up sprints.'), C(() => ({ name: 'Sprint intervals', desc: `${reps} × 20 s all-out, 2 min walk back. Hill sprints are best: uphill is kinder on the hamstrings.`, target: 'Everything you have for 20 s.', plan: { rounds: reps, segs: [['All-out', 20, 'w'], ['Easy', 120, 'r']] } }))];
+  return [W('5 min easy on the bike or a jog, then 3 × 6 s build-ups.'), C(() => ({ name: 'Sprint intervals', desc: `${reps} × 20 s all-out, 2 min easy. Bike, or hill sprints walking back down: uphill is kinder on the hamstrings.`, target: 'Everything you have for 20 s.', plan: { rounds: reps, segs: [['All-out', 20, 'w'], ['Easy', 120, 'r']] } }))];
 }
 function br(c) {
   const F = c.w, sets = F === 5 || F === 4 ? 3 : 2;
@@ -586,7 +586,7 @@ function ss(c) {
 }
 function rw(c) {
   const m = PH(c.w) === 'b' ? 35 : PH(c.w) === 's' ? 30 : 25;
-  return [C(() => ({ name: 'Roadwork', desc: `${m} min easy run. Heart rate about 130 to 150. You should be able to talk.`, target: 'Aerobic base. Easy means easy.', plan: { segs: [['Easy', m * 60, 'r']] } }))];
+  return [C(() => ({ name: 'Roadwork', desc: `${m} min easy run or bike. Heart rate about 130 to 150. You should be able to talk.`, target: 'Aerobic base. Easy means easy.', plan: { segs: [['Easy', m * 60, 'r']] } }))];
 }
 function fp(c) {
   return [SKIP_IN(), FISTS(), W(WARM),
@@ -612,7 +612,7 @@ const SESS = {
   BR: { num: 'Punch power', tag: 'Bag Rounds', title: 'All-out 3 s punching bursts', mins: 20, type: 'hard', field: true, cardio: true, items: br },
   SB: { num: 'Solo boxing', tag: 'Solo Bag', title: 'Builds your hands for punching volume, then fight-pace rounds', mins: 35, type: 'lift', field: true, cardio: true, items: sb },
   SS: { num: 'Solo boxing', tag: 'Skip & Shadow', title: 'Rope, shadow boxing and hand prep', mins: 25, type: 'lift', field: true, cardio: true, items: ss },
-  RW: { num: 'Aerobic base', tag: 'Roadwork', title: 'Easy run', mins: 35, type: 'lift', field: true, cardio: true, items: rw },
+  RW: { num: 'Aerobic base', tag: 'Roadwork', title: 'Easy run or bike', mins: 35, type: 'lift', field: true, cardio: true, items: rw },
   FP: { num: 'Fight week', tag: 'Primer', title: 'Light and fast, 4 to 5 days out', mins: 25, type: 'lift', items: fp },
   FR: { num: 'Fight week', tag: 'Fight Pace', title: 'The fight rehearsed, 5 to 6 days out', mins: 25, type: 'hard', field: true, cardio: true, items: fr }
 };
@@ -666,14 +666,14 @@ const HOW = {
   chin: ['Fast up, slow down', 'From a dead hang pull as fast as you can, chest to the bar. Lower in 2 s to a full stretch. Stop 1 to 2 reps short of failure.'],
   rfess: ['Slow down, drive up', '2 to 3 s down to a deep stretch, knee forward, front heel down. Drive up hard. Stop 1 to 2 reps short of failure.'],
   nordic: ['Slow down', 'Hips locked straight. Lower as slowly as you can and fight every inch, then catch yourself and push back up. Quality over reps.'],
-  pallof: ['Controlled', 'Half-kneeling side-on to the landmine, bar end at your chest. Press out and hold 1 s without letting it twist you. Brace like you’re taking a body shot.'],
+  pallof: ['Controlled', 'Band anchored at chest height, stand side-on. Brace like you’re taking a body shot. Press out, resist the pull, rotate away under control, hold 1 s. No swinging.'],
   neck: ['Hold', 'Neutral neck. Build the push over 2 s, hold hard but pain-free, then ease off slowly.'],
   incdb: ['Slow down, pause in the stretch', '3 s down to a deep chest stretch, pause 1 s, press up hard. Last set to 0 to 1 reps short of failure.'],
   csrow: ['Squeeze, slow down', 'Chest on an incline bench. Pull the elbows back hard and squeeze 1 s. Lower in 2 to 3 s and let the shoulder blades spread fully at the bottom.'],
   pulldown: ['Fast up, slow down', 'Hands wider than shoulders, start from a dead hang. Drive the elbows down to your ribs fast, chest to the bar, then 2 to 3 s down to a full stretch.'],
   cfly: ['Stretch and squeeze', 'Bench at 30°. Slight bend in the elbows, lower wide into a deep chest stretch for 2 to 3 s, pause 1 s, then squeeze up and together.'],
   latc: ['To failure', 'Hold a rack or doorframe and lean away. Lead with the elbow to shoulder height, 2 to 3 s down. Last set to failure, then half reps from the bottom.'],
-  facepull: ['Squeeze', 'Face down on an incline bench. Row the dumbbells up to your ears with the elbows high, rotate the fists back and hold 1 s. Control the return.'],
+  facepull: ['Squeeze', 'Band anchored at face height. Pull to your ears with the elbows high, rotate the fists back and hold 1 s. Control the return. Use a band you can pull for 15 clean reps.'],
   dbpress: ['Slow down, drive up', 'Lower in 2 to 3 s to ear level for a full stretch, press up hard. Stop 1 to 2 reps short of failure.'],
   latdb: ['To failure, then drop', 'No swinging: up in 1 s to shoulder height, down in 2 to 3 s. Last set to failure, then drop the weight and go again.'],
   rdfly: ['To failure', 'Hinge over, chest near parallel. Light and strict: sweep the arms out wide, pause 1 s, 2 s back. Last set to failure.'],
@@ -710,7 +710,7 @@ const HOW_COND = {
   'Shadow boxing': ['Sharp', 'Guard up, chin down, every punch snaps back to the chin. Feint before combinations, pivot off the lead foot. Speed comes from relaxing, not tensing.'],
   'Buffer rounds': ['Hard, held', 'Burning but in control. Hold your output the whole round; don’t start fast and fade.'],
   'Fight rounds': ['Fight pace', 'Exactly how you want to box on the night: sharp, hard bursts, never sloppy. Every round at the same level.'],
-  'Speed endurance': ['All-out', 'Flat out from the first second for the full 30 s. Easy spin between, so each one is maximal.'],
+  'Speed endurance': ['All-out', 'Flat out from the first second for the full 30 s. Easy spinning between, so each one is maximal.'],
   'Sprint intervals': ['All-out', 'Truly all-out from the first second. Full easy recovery so every sprint is maximal. Stop if your speed drops off badly.'],
   'Bag power rounds': ['Max power', '3 s of full-power punches with a full hip turn, then relaxed movement until the next burst. Every burst 100%.'],
   'Roadwork': ['Easy', 'Conversation pace. If you can’t talk, slow down. This builds the engine without taking anything out of you.'],
@@ -729,7 +729,7 @@ function howOf(it) {
 const howHTML = it => { const h = howOf(it); return h ? `<div class="how"><b>${esc(h[0])}</b>${esc(h[1])}</div>` : ''; };
 const CUE = {
   rfess: 'Back foot on the bench, front shin close to vertical. 2 s down, drive up through the front heel.',
-  pallof: 'Side-on to the landmine. Press out, hold 1 s, don’t let it twist you back.',
+  pallof: 'Side-on to the band. Press out, rotate away, hold 1 s, don’t let it twist you back.',
   incdb: '2 s down to a deep stretch, then press up and slightly in. Upper chest.',
   csrow: 'Chest on the pad, pull the elbows back, squeeze 1 s at the top.',
   cfly: 'Slight bend in the elbows, sweep low to high, squeeze at the top.',
