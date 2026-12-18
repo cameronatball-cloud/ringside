@@ -438,6 +438,7 @@ const LIFTS = {
 };
 const W = text => ({ k: 'warm', text });
 const SKIP_IN = () => ({ k: 'cond', fn: () => ({ name: 'Skip warm-up', desc: '3 min easy skipping, building to quick feet in the last 30 s.', plan: { segs: [['Skip', 180, 'w']] } }) });
+const FISTS = () => A('PU', 'fistpu', 'Push-ups on your fists', { all: [2, 25, 25], rest: 45, note: '50 in total. Split into more sets if you need to.' });
 const SKIP_OUT = c => ({ k: 'cond', fn: () => c.w >= 4 ? ({ name: 'Skip finisher', desc: `${c.w === 6 ? 3 : 5} rounds of 30 s fast, 30 s easy.`, target: 'Footwork and engine at the end of the session, cheap on the joints.', plan: { rounds: c.w === 6 ? 3 : 5, segs: [['Fast', 30, 'w'], ['Easy', 30, 'r']] } }) : null });
 // Sets for each week of camp, written F10 to F1: '3x6-8' = 3 sets of 6 to 8, '-' = not this week. Earlier weeks use F10.
 function wk(str) { const o = {}; str.trim().split(/\s+/).forEach((t, i) => { const F = 10 - i; if (t === '-') { o[F] = null; return; } const [n, r] = t.split('x'), [lo, hi] = r.split('-'); o[F] = [+n, +lo, +(hi || lo)]; }); return o; }
@@ -456,7 +457,7 @@ const spdLoad = () => Math.max(20, r25(S.e1rm.bench * .55));
 // Session 1: ground force. Punch force tracks leg force and jump power, so this one is never skipped.
 function g1(c) {
   const con = c.w === 5 || c.w === 4;
-  return [SKIP_IN(), W(WARM),
+  return [SKIP_IN(), FISTS(), W(WARM),
     P('A1', 'boxjump', 'Box jump', { wk: wk('3x3 3x3 3x3 3x3 2x3 3x3 3x3 2x3 2x3 -'), rest: 0, note: con ? 'Contrast week: do each set 3 to 4 min after a trap bar back-off set, then tick it here.' : '' }),
     P('A2', 'mbscoop', 'Rotational med ball scoop toss', { each: true, wk: wk('3x4 3x4 3x4 3x4 2x4 4x4 4x4 2x3 2x3 -'), rest: 90, note: '4 to 6 kg ball, side-on to a wall.' }),
     M('B', 'trap'),
@@ -467,7 +468,7 @@ function g1(c) {
 }
 // Session 2: hand speed. Low volume, maximum intent. From F3 it goes on the morning of a sparring day.
 function g2(c) {
-  return [SKIP_IN(), W(WARM),
+  return [SKIP_IN(), FISTS(), W(WARM),
     P('A', 'hops', 'Hurdle hops', { names: { b: 'Hurdle hops', s: 'Lateral bounds, reactive', t: 'Lateral bounds' }, wk: wk('3x5 3x5 3x5 3x5 2x5 3x5 3x5 2x4 2x4 -'), rest: 75, note: 'This is footwork power.' }),
     P('B', 'jsquat', 'Jump squat', { eq: 'bb', wk: wk('3x4 3x4 3x4 3x4 2x4 4x4 4x4 3x3 3x3 -'), start: opl(), rest: 120, note: 'The load that still lets you jump about 20 cm. Raise it only if every rep stays explosive.' }),
     P('C1', 'speedbench', 'Speed bench press', { eq: 'bb', wk: wk('3x4 3x4 3x4 3x4 2x4 4x3 4x3 3x3 3x3 -'), start: spdLoad(), rest: 0, note: 'About 55% of your max. Bar speed at heavy loads tracks hand speed.' }),
@@ -478,7 +479,7 @@ function g2(c) {
 }
 // Session 3: chest and back. Heavy bench, then size. From F3 it carries a short arm and delt finisher.
 function g3(c) {
-  return [SKIP_IN(), W(WARM),
+  return [SKIP_IN(), FISTS(), W(WARM),
     M('A', 'bench'),
     A('B1', 'incdb', 'Incline DB press, 30°', { eq: 'db', wk: wk('3x8-10 3x8-10 4x8-10 4x8-10 2x8-10 3x8-10 3x8-10 2x8-10 2x8-10 -'), start: 34, inc: 2, rest: 0 }),
     A('B2', 'csrow', 'Chest-supported row', { eq: 'machine', wk: wk('3x8-10 3x8-10 3x8-10 4x8-10 2x8-10 4x8-10 4x8-10 2x8-10 1x8-10 -'), start: 70, rest: 120 }),
@@ -496,7 +497,7 @@ function g3(c) {
 }
 // Session 4: shoulders and arms. F10 to F4 only.
 function g4(c) {
-  return [SKIP_IN(), W(WARM),
+  return [SKIP_IN(), FISTS(), W(WARM),
     A('A', 'dbpress', 'Seated DB shoulder press', { eq: 'db', wk: wk('3x8-10 3x8-10 3x8-10 3x8-10 2x8-10 - - - - -'), start: 28, inc: 2, rest: 120, note: 'Dropped from the power block, when the bag takes over the front delts.' }),
     A('B1', 'latdb', 'DB lateral raise', { eq: 'db', wk: wk('4x12-20 4x12-20 5x12-20 5x12-20 3x12-20 5x12-20 5x12-20 - - -'), start: 12, inc: 2, rest: 0 }),
     A('B2', 'rdfly', 'Rear delt fly', { eq: 'cable', wk: wk('3x12-15 3x12-15 4x12-15 4x12-15 2x12-15 4x12-15 4x12-15 - - -'), start: 10, inc: 1.25, rest: 75 }),
@@ -510,7 +511,7 @@ function g4(c) {
 }
 // Session 5: upper pump, the second weekly hit on delts, arms, chest and back. F10 to F4 only.
 function g5(c) {
-  return [SKIP_IN(), W('Band pull-aparts ×15, 1 light set of each exercise.'),
+  return [SKIP_IN(), FISTS(), W('Band pull-aparts ×15, 1 light set of each exercise.'),
     A('A1', 'latc2', 'Cable lateral raise, behind the back', { eq: 'cable', wk: wk('3x15-20 4x15-20 4x15-20 5x15-20 2x15-20 4x15-20 4x15-20 - - -'), start: 7.5, inc: 1.25, rest: 0 }),
     A('A2', 'revpec', 'Reverse pec deck', { eq: 'machine', wk: wk('2x15 3x15 3x15 4x15 2x15 3x15 3x15 - - -'), start: 40, rest: 60 }),
     A('B1', 'preacher', 'Machine preacher curl', { eq: 'machine', wk: wk('3x12-15 4x12-15 4x12-15 5x12-15 3x12-15 4x12-15 4x12-15 - - -'), start: 30, rest: 0 }),
@@ -581,7 +582,7 @@ function rw(c) {
   return [C(() => ({ name: 'Roadwork', desc: `${m} min easy run or bike. Heart rate about 130 to 150. You should be able to talk.`, target: 'Aerobic base. Easy means easy.', plan: { segs: [['Easy', m * 60, 'r']] } }))];
 }
 function fp(c) {
-  return [SKIP_IN(), W(WARM),
+  return [SKIP_IN(), FISTS(), W(WARM),
     P('A1', 'boxjump', 'Box jump', { sets: { f: [2, 3] }, rest: 0 }),
     P('A2', 'mbscoop', 'Rotational med ball scoop toss', { each: true, sets: { f: [2, 3] }, rest: 90 }),
     P('B', 'jsquat', 'Jump squat', { eq: 'bb', sets: { f: [2, 3] }, start: opl(), rest: 120 }),
@@ -681,6 +682,7 @@ const HOW = {
   pushdown2: ['To failure', 'Elbow pinned to your side, full lockout, 2 s back to a full bend. Last set to failure.'],
   pecdeck: ['Stretch and squeeze', 'Chest up, deep stretch with a 1 s pause, squeeze together hard, 2 to 3 s back.'],
   csrow2: ['Squeeze, slow down', 'Full stretch at the bottom, drive the elbows back hard and squeeze 1 s. Last set to failure.'],
+  fistpu: ['Controlled', 'Fists on a mat or carpet, weight on the first two knuckles, wrists dead straight. Body in one line, chest to your fists, press up. Stop each set 1 to 2 reps short of failure.'],
   hleg: ['Controlled', 'Dead hang, shoulders active. Curl the pelvis up and raise straight legs to hip height or higher with no swing, 2 s down. Stop 1 to 2 reps short.'],
   wcurl: ['Burn', 'Forearm on your thigh, full range, slow and smooth, until the forearm burns.'],
   wext: ['Controlled', 'Palm down, lift the back of the hand through full range, 2 s down.'],
