@@ -166,7 +166,11 @@ details.ps li span:last-child{color:var(--muted);text-align:right;max-width:55%}
 .note{font-size:13.5px;color:var(--muted);line-height:1.45}
 .how{background:rgba(255,255,255,.07);border-left:3px solid #fff;border-radius:10px;padding:9px 12px;font-size:14px;line-height:1.4;color:var(--fg)}
 .how b{display:block;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent2);margin-bottom:2px}
-details.ps li .hw{display:block;font-size:12px;color:var(--muted);margin-top:2px;max-width:none;text-align:left}
+details.ps li.pl{flex-direction:column;gap:3px}
+details.ps li.pl .pn{font-weight:650;color:var(--fg)}
+details.ps li.pl .pp{color:#fff;font-family:var(--num);font-weight:600;font-size:13.5px;text-align:left;max-width:none}
+details.ps li.pl .hw{font-size:12.5px;color:var(--muted);line-height:1.4;text-align:left;max-width:none}
+details.ps li.pl .hw i{font-style:normal;color:var(--accent2);font-weight:700}
 .target{font-size:14px;color:var(--accent2);font-weight:600}
 .mem{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:5px}
 .mem b{color:var(--fg);font-weight:600}
@@ -411,7 +415,7 @@ const PHN = { b: 'Build', s: 'Power', t: 'Taper', f: 'Fight week' };
 const isLight = F => F === 6 && (S.settings.campLen || 9) >= 8;
 function phaseName(F) { return F === 1 ? 'Fight week' : isLight(F) ? 'Lighter week' : F === 3 ? 'Taper, week 1' : F === 2 ? 'Taper, week 2' : F <= 5 ? 'Power block' : 'Build block'; }
 const PHASE_AIM = {
-  b: 'Heavy strength, upper-body size, aerobic engine and sprints.',
+  b: 'Six days a week: heavy strength, upper-body size ramping to a peak, two engine sessions, sprints, and building your hands on the bag.',
   s: 'Strength turned into speed, bag power rounds, harder conditioning. Size work held.',
   t: 'Volume down by about half, intensity kept. Arrive fresh, sharp and on weight.',
   f: 'Rest, sharpen, make weight, fuel. Nothing that makes you tired.'
@@ -428,93 +432,143 @@ function mainRest(tag, p) {
   return p >= .85 ? 210 : p >= .75 ? 180 : 150;
 }
 const LIFTS = {
-  trap: { name: 'Trap bar deadlift', eq: 'trap', inc: 5, alts: ['Back squat', 'Conventional deadlift'], con: 'Contrast: after each back-off set rest 3 to 4 min, then 3 max-height box jumps.' },
+  trap: { name: 'Trap bar deadlift', eq: 'trap', inc: 5, alts: ['Back squat', 'Conventional deadlift'], con: 'Contrast weeks: after each back-off set rest 3 to 4 min, then do one set of the box jumps (A1). The heavy pull primes the jump.' },
   bench: { name: 'Bench press', eq: 'bb', inc: 2.5, alts: ['DB bench press', 'Machine chest press'] },
   chin: { name: 'Weighted pull-up', eq: 'add', inc: 2.5, alts: ['Weighted chin-up', 'Lat pulldown'] }
 };
 const W = text => ({ k: 'warm', text });
+// Sets for each week of camp, written F10 to F1: '3x6-8' = 3 sets of 6 to 8, '-' = not this week. Earlier weeks use F10.
+function wk(str) { const o = {}; str.trim().split(/\s+/).forEach((t, i) => { const F = 10 - i; if (t === '-') { o[F] = null; return; } const [n, r] = t.split('x'), [lo, hi] = r.split('-'); o[F] = [+n, +lo, +(hi || lo)]; }); return o; }
+const wkAt = (o, F) => o[Math.min(10, Math.max(1, F))];
 const T = key => ({ k: 'test', key });
 const M = (g, lift) => ({ k: 'main', g, lift });
 const A = (g, id, name, o = {}) => ({ k: 'acc', g, id, name, ...o });
 const P = (g, id, name, o = {}) => ({ k: 'power', g, id, name, ...o });
 const R = (g, id, name, o = {}) => ({ k: 'rep', g, id, name, ...o });
 const C = fn => ({ k: 'cond', fn });
-const NECK = g => A(g, 'neck', 'Neck strength', { unit: 's', sets: { b: [3, 15, 15], s: [2, 15, 15], t: [2, 10, 10], f: [1, 10, 10] }, rest: 60, note: 'Front, back, left, right with a hand, towel or harness. Build effort from about 30% to 80% over the camp. Do it before sparring, never after. Builds real strength; whether it prevents concussion is unproven.' });
+const NECK = g => A(g, 'neck', 'Neck strength', { unit: 's', wk: wk('3x15 3x15 3x15 3x15 2x15 2x15 2x15 2x10 2x10 1x10'), rest: 60, note: 'Front, back, left, right with a hand, towel or harness. Build effort from about 30% early to 80% by the power block. Never after sparring. Builds real strength; whether it prevents concussion is unproven.' });
 const WARM = 'Skip 2 min. Band pull-aparts ×15, band external rotations ×12 each arm, 10 scap push-ups, wrist circles and light plate wrist curls ×15, neck nods and turns ×10, pogo hops ×20. Then 2 lighter sets of the first lift.';
 const opl = () => Math.max(20, r25(S.e1rm.trap * .15));
 const spdLoad = () => Math.max(20, r25(S.e1rm.bench * .55));
 
 // Session 1: ground force. Punch force tracks leg force and jump power, so this one is never skipped.
 function g1(c) {
+  const con = c.w === 5 || c.w === 4;
   return [W(WARM),
-    P('A1', 'boxjump', 'Box jump', { sets: { b: [3, 3], s: [3, 3], t: [2, 3], f: [2, 3] }, rest: 0, note: 'Max height, land soft, step down. Full intent every rep.' }),
-    P('A2', 'mbscoop', 'Rotational med ball scoop toss', { each: true, sets: { b: [3, 4], s: [4, 4], t: [2, 3], f: [2, 3] }, rest: 90, note: '4 to 6 kg ball. Side-on to a wall, load the back hip, throw by turning the hips through like a hook.' }),
+    P('A1', 'boxjump', 'Box jump', { wk: wk('3x3 3x3 3x3 3x3 2x3 3x3 3x3 2x3 2x3 -'), rest: 0, note: con ? 'Contrast week: do each set 3 to 4 min after a trap bar back-off set, then tick it here.' : '' }),
+    P('A2', 'mbscoop', 'Rotational med ball scoop toss', { each: true, wk: wk('3x4 3x4 3x4 3x4 2x4 4x4 4x4 2x3 2x3 -'), rest: 90, note: '4 to 6 kg ball, side-on to a wall.' }),
     M('B', 'trap'),
-    A('C1', 'rfess', 'Rear-foot elevated split squat', { eq: 'db', each: true, sets: { b: [3, 6, 8], s: [2, 5, 6], t: [2, 5, 5] }, start: 24, inc: 2, rest: 0 }),
-    A('C2', 'nordic', 'Nordic hamstring curl', { sets: { b: [3, 4, 6], s: [2, 4, 5], t: [2, 3, 4] }, rest: 120, note: 'As slowly as you can on the way down. Protects the hamstrings that drive your punches.' }),
-    A('D1', 'pallof', 'Pallof press with rotation', { eq: 'cable', each: true, sets: { b: [3, 8, 10], s: [2, 8, 10], t: [2, 8, 8] }, start: 15, rest: 0 }),
+    A('C1', 'rfess', 'Rear-foot elevated split squat', { eq: 'db', each: true, wk: wk('3x6-8 3x6-8 3x6-8 3x6-8 2x6-8 2x5-6 2x5-6 2x5 - -'), start: 24, inc: 2, rest: 0 }),
+    A('C2', 'nordic', 'Nordic hamstring curl', { wk: wk('3x4-6 3x4-6 3x4-6 3x4-6 2x4 2x4-5 2x4-5 2x3 - -'), rest: 120, note: 'Protects the hamstrings that drive your punches.' }),
+    A('D1', 'pallof', 'Pallof press with rotation', { eq: 'cable', each: true, wk: wk('3x8-10 3x8-10 3x8-10 3x8-10 2x8 2x8-10 2x8-10 2x8 2x8 -'), start: 15, rest: 0 }),
     NECK('D2')];
 }
-// Session 2: hand speed. Built for the morning of a sparring day: low volume, maximum intent.
+// Session 2: hand speed. Low volume, maximum intent. From F3 it goes on the morning of a sparring day.
 function g2(c) {
   return [W(WARM),
-    P('A', 'hops', 'Hurdle hops', { names: { b: 'Hurdle hops', s: 'Lateral bounds, reactive', t: 'Lateral bounds' }, sets: { b: [3, 5], s: [3, 5], t: [2, 4] }, rest: 75, note: 'Minimal ground contact, stiff quick ankles. This is footwork power.' }),
-    P('B', 'jsquat', 'Jump squat', { eq: 'bb', sets: { b: [3, 4], s: [4, 4], t: [3, 3] }, start: opl(), rest: 120, note: 'Near the optimum power load: the weight that still lets you jump about 20 cm. Raise it only if every rep stays explosive.' }),
-    P('C1', 'speedbench', 'Speed bench press', { eq: 'bb', sets: { b: [3, 4], s: [4, 3], t: [3, 3] }, start: spdLoad(), rest: 0, note: 'About 55% of your max. Lower under control, then punch the bar up as fast as you can. Bar speed at heavy loads tracks hand speed.' }),
-    P('C2', 'mbshot', 'Med ball shot-put throw', { each: true, sets: { b: [3, 4], s: [4, 4], t: [3, 3] }, rest: 90, note: '4 to 6 kg. Boxing stance, ball at the chin, drive off the back foot and throw it like a straight right into the wall.' }),
-    A('D', 'landmine', 'Landmine punch press', { eq: 'kg', each: true, sets: { b: [3, 6, 6], s: [3, 4, 5], t: [2, 3, 3] }, start: 25, rest: 90, note: 'Split stance. Press up and across like a jab-cross, turning the hip through. As fast as possible.' }),
+    P('A', 'hops', 'Hurdle hops', { names: { b: 'Hurdle hops', s: 'Lateral bounds, reactive', t: 'Lateral bounds' }, wk: wk('3x5 3x5 3x5 3x5 2x5 3x5 3x5 2x4 2x4 -'), rest: 75, note: 'This is footwork power.' }),
+    P('B', 'jsquat', 'Jump squat', { eq: 'bb', wk: wk('3x4 3x4 3x4 3x4 2x4 4x4 4x4 3x3 3x3 -'), start: opl(), rest: 120, note: 'The load that still lets you jump about 20 cm. Raise it only if every rep stays explosive.' }),
+    P('C1', 'speedbench', 'Speed bench press', { eq: 'bb', wk: wk('3x4 3x4 3x4 3x4 2x4 4x3 4x3 3x3 3x3 -'), start: spdLoad(), rest: 0, note: 'About 55% of your max. Bar speed at heavy loads tracks hand speed.' }),
+    P('C2', 'mbshot', 'Med ball shot-put throw', { each: true, wk: wk('3x4 3x4 3x4 3x4 2x4 4x4 4x4 3x3 3x3 -'), rest: 90, note: '4 to 6 kg ball, into a wall.' }),
+    A('D', 'landmine', 'Landmine punch press', { eq: 'kg', each: true, wk: wk('3x6 3x6 3x6 3x6 2x5 3x4-5 3x4-5 2x3 2x3 -'), start: 25, rest: 90 }),
     M('E', 'chin'),
     NECK('F')];
 }
-// Session 3: upper size, chest and back. Heavy bench first, then hypertrophy work.
+// Session 3: chest and back. Heavy bench, then size. From F3 it carries a short arm and delt finisher.
 function g3(c) {
   return [W(WARM),
     M('A', 'bench'),
-    A('B1', 'incdb', 'Incline DB press, 30°', { eq: 'db', sets: { b: [3, 8, 10], s: [3, 8, 10], t: [2, 8, 8] }, start: 34, inc: 2, rest: 0 }),
-    A('B2', 'csrow', 'Chest-supported row', { eq: 'machine', sets: { b: [3, 8, 10], s: [3, 8, 10], t: [2, 8, 8] }, start: 70, rest: 120 }),
-    A('C1', 'pulldown', 'Wide-grip lat pulldown', { eq: 'machine', sets: { b: [3, 10, 12], s: [3, 10, 12], t: [2, 10, 10] }, start: 70, rest: 0, note: 'Full stretch at the top, drive the elbows to your back pockets. Width for the V-taper.' }),
-    A('C2', 'cfly', 'Low-to-high cable fly', { eq: 'cable', sets: { b: [3, 12, 15], s: [2, 12, 15], t: [1, 12, 12] }, start: 12.5, rest: 90 }),
-    A('D1', 'latc', 'Cable lateral raise', { eq: 'cable', sets: { b: [3, 12, 15], s: [3, 12, 15], t: [2, 12, 12] }, start: 10, inc: 1.25, rest: 0 }),
-    A('D2', 'facepull', 'Face pull', { eq: 'cable', sets: { b: [3, 15, 15], s: [3, 15, 15], t: [2, 15, 15] }, start: 22.5, rest: 75, note: 'Rope to your forehead, thumbs back, squeeze 1 s. Keeps your shoulders healthy through thousands of punches.' })];
+    A('B1', 'incdb', 'Incline DB press, 30°', { eq: 'db', wk: wk('3x8-10 3x8-10 4x8-10 4x8-10 2x8-10 3x8-10 3x8-10 2x8-10 2x8-10 -'), start: 34, inc: 2, rest: 0 }),
+    A('B2', 'csrow', 'Chest-supported row', { eq: 'machine', wk: wk('3x8-10 3x8-10 3x8-10 4x8-10 2x8-10 4x8-10 4x8-10 2x8-10 1x8-10 -'), start: 70, rest: 120 }),
+    A('C1', 'pulldown', 'Wide-grip lat pulldown', { eq: 'machine', wk: wk('3x10-12 3x10-12 4x10-12 4x10-12 2x10-12 3x10-12 4x10-12 - - -'), start: 70, rest: 0, note: 'Width for the V-taper.' }),
+    A('C2', 'cfly', 'Low-to-high cable fly', { eq: 'cable', wk: wk('3x12-15 3x12-15 3x12-15 3x12-15 1x12-15 2x12-15 2x12-15 - 1x12-15 -'), start: 12.5, rest: 90 }),
+    A('D1', 'latc', 'Cable lateral raise', { eq: 'cable', wk: wk('3x12-15 4x12-15 5x12-15 5x12-15 3x12-15 5x12-15 5x12-15 3x12-15 3x12-15 -'), start: 10, inc: 1.25, rest: 0 }),
+    A('D2', 'facepull', 'Face pull', { eq: 'cable', wk: wk('3x15 3x15 4x15 4x15 2x15 4x15 4x15 2x15 2x15 -'), start: 22.5, rest: 75, note: 'Keeps your shoulders healthy through thousands of punches.' }),
+    A('E1', 'ezcurl', 'EZ bar curl', { eq: 'bb', wk: wk('- - - - - - - 3x8-12 3x8-12 -'), start: 35, rest: 0 }),
+    A('E2', 'ohtri', 'Overhead cable triceps extension', { eq: 'cable', wk: wk('- - - - - - - 2x10-12 2x10-12 -'), start: 30, rest: 75 }),
+    A('F1', 'hammer', 'Hammer curl', { eq: 'db', wk: wk('- - - - - - - 2x10-12 - -'), start: 18, inc: 2, rest: 0 }),
+    A('F2', 'pushdown', 'Rope pushdown', { eq: 'cable', wk: wk('- - - - - - - 2x10-12 - -'), start: 32.5, rest: 60 }),
+    A('G1', 'latdb', 'DB lateral raise', { eq: 'db', wk: wk('- - - - - - - 2x12-15 - -'), start: 12, inc: 2, rest: 0 }),
+    A('G2', 'rdfly', 'Rear delt fly', { eq: 'cable', wk: wk('- - - - - - - 2x12-15 1x12-15 -'), start: 10, inc: 1.25, rest: 60 })];
 }
-// Session 4: upper size, shoulders and arms.
+// Session 4: shoulders and arms. F10 to F4 only.
 function g4(c) {
   return [W(WARM),
-    A('A', 'dbpress', 'Seated DB shoulder press', { eq: 'db', sets: { b: [3, 8, 10], s: [3, 8, 10], t: [2, 8, 8] }, start: 28, inc: 2, rest: 120 }),
-    A('B1', 'latdb', 'Lateral raise', { eq: 'db', sets: { b: [4, 12, 20], s: [3, 12, 20], t: [2, 12, 15] }, start: 12, inc: 2, rest: 0, note: 'Lead with the elbows, 2 s down. Last set to failure, then a drop set.' }),
-    A('B2', 'rdfly', 'Rear delt fly', { eq: 'cable', sets: { b: [3, 12, 15], s: [3, 12, 15], t: [2, 12, 15] }, start: 10, inc: 1.25, rest: 75 }),
-    A('C1', 'ezcurl', 'EZ bar curl', { eq: 'bb', sets: { b: [3, 8, 12], s: [3, 8, 12], t: [2, 8, 10] }, start: 35, rest: 0 }),
-    A('C2', 'ohtri', 'Overhead cable triceps extension', { eq: 'cable', sets: { b: [3, 10, 12], s: [3, 10, 12], t: [2, 10, 12] }, start: 30, rest: 90 }),
-    A('D1', 'incurl', 'Incline DB curl', { eq: 'db', sets: { b: [3, 10, 12], s: [2, 10, 12], t: [1, 10, 12] }, start: 14, inc: 2, rest: 0 }),
-    A('D2', 'pushdown', 'Rope pushdown', { eq: 'cable', sets: { b: [3, 10, 12], s: [2, 10, 12], t: [1, 10, 12] }, start: 32.5, rest: 75 }),
-    A('E1', 'hammer', 'Hammer curl', { eq: 'db', sets: { b: [2, 10, 12], s: [2, 10, 12], t: [1, 10, 12] }, start: 18, inc: 2, rest: 0 }),
-    A('E2', 'wroll', 'Wrist roller', { unit: 's', sets: { b: [2, 30, 30], s: [2, 30, 30], t: [1, 30, 30] }, rest: 60, note: 'Roll up and down under control. Strong wrists protect your hands.' })];
+    A('A', 'dbpress', 'Seated DB shoulder press', { eq: 'db', wk: wk('3x8-10 3x8-10 3x8-10 3x8-10 2x8-10 - - - - -'), start: 28, inc: 2, rest: 120, note: 'Dropped from the power block, when the bag takes over the front delts.' }),
+    A('B1', 'latdb', 'DB lateral raise', { eq: 'db', wk: wk('4x12-20 4x12-20 5x12-20 5x12-20 3x12-20 5x12-20 5x12-20 - - -'), start: 12, inc: 2, rest: 0 }),
+    A('B2', 'rdfly', 'Rear delt fly', { eq: 'cable', wk: wk('3x12-15 3x12-15 4x12-15 4x12-15 2x12-15 4x12-15 4x12-15 - - -'), start: 10, inc: 1.25, rest: 75 }),
+    A('C1', 'ezcurl', 'EZ bar curl', { eq: 'bb', wk: wk('3x8-12 3x8-12 4x8-12 4x8-12 2x8-12 4x8-12 4x8-12 - - -'), start: 35, rest: 0 }),
+    A('C2', 'ohtri', 'Overhead cable triceps extension', { eq: 'cable', wk: wk('3x10-12 4x10-12 4x10-12 4x10-12 2x10-12 3x10-12 3x10-12 - - -'), start: 30, rest: 90 }),
+    A('D1', 'incurl', 'Incline DB curl', { eq: 'db', wk: wk('3x10-12 3x10-12 3x10-12 4x10-12 2x10-12 4x10-12 4x10-12 - - -'), start: 14, inc: 2, rest: 0 }),
+    A('D2', 'pushdown', 'Rope pushdown', { eq: 'cable', wk: wk('3x10-12 3x10-12 4x10-12 4x10-12 2x10-12 3x10-12 3x10-12 - - -'), start: 32.5, rest: 75 }),
+    A('E1', 'hammer', 'Hammer curl', { eq: 'db', wk: wk('2x10-12 2x10-12 2x10-12 2x10-12 1x10-12 2x10-12 2x10-12 - - -'), start: 18, inc: 2, rest: 0 }),
+    A('E2', 'wroll', 'Wrist roller', { unit: 's', wk: wk('2x30 2x30 2x30 2x30 1x30 2x30 2x30 - - -'), rest: 60, note: 'Strong wrists protect your hands.' })];
 }
-// Session 5: extra upper size. Pump work only, so it costs little recovery.
+// Session 5: upper pump, the second weekly hit on delts, arms, chest and back. F10 to F4 only.
 function g5(c) {
   return [W('3 min easy bike, band pull-aparts ×15, 1 light set of each exercise.'),
-    A('A1', 'latc2', 'Cable lateral raise, behind the back', { eq: 'cable', sets: { b: [3, 15, 20], s: [3, 15, 20], t: [2, 15, 15] }, start: 7.5, inc: 1.25, rest: 0 }),
-    A('A2', 'revpec', 'Reverse pec deck', { eq: 'machine', sets: { b: [2, 15, 15], s: [2, 15, 15], t: [1, 15, 15] }, start: 40, rest: 60 }),
-    A('B1', 'preacher', 'Machine preacher curl', { eq: 'machine', sets: { b: [3, 12, 15], s: [3, 12, 15], t: [2, 12, 12] }, start: 30, rest: 0 }),
-    A('B2', 'pushdown2', 'Single-arm cable pushdown', { eq: 'cable', each: true, sets: { b: [3, 12, 15], s: [3, 12, 15], t: [2, 12, 12] }, start: 15, rest: 60 }),
-    A('C', 'pecdeck', 'Pec deck', { eq: 'machine', sets: { b: [2, 12, 15], s: [2, 12, 15], t: [1, 12, 15] }, start: 50, rest: 60 })];
+    A('A1', 'latc2', 'Cable lateral raise, behind the back', { eq: 'cable', wk: wk('3x15-20 4x15-20 4x15-20 5x15-20 2x15-20 4x15-20 4x15-20 - - -'), start: 7.5, inc: 1.25, rest: 0 }),
+    A('A2', 'revpec', 'Reverse pec deck', { eq: 'machine', wk: wk('2x15 3x15 3x15 4x15 2x15 3x15 3x15 - - -'), start: 40, rest: 60 }),
+    A('B1', 'preacher', 'Machine preacher curl', { eq: 'machine', wk: wk('3x12-15 4x12-15 4x12-15 5x12-15 3x12-15 4x12-15 4x12-15 - - -'), start: 30, rest: 0 }),
+    A('B2', 'pushdown2', 'Single-arm cable pushdown', { eq: 'cable', each: true, wk: wk('3x12-15 3x12-15 3x12-15 4x12-15 2x12-15 3x12-15 2x12-15 - - -'), start: 15, rest: 60 }),
+    A('C1', 'csrow2', 'Chest-supported row', { eq: 'machine', wk: wk('- 2x10-12 2x10-12 3x10-12 1x10-12 3x10-12 3x10-12 - - -'), start: 60, rest: 0 }),
+    A('C2', 'pecdeck', 'Pec deck', { eq: 'machine', wk: wk('2x12-15 3x12-15 3x12-15 4x12-15 2x12-15 3x12-15 2x12-15 - - -'), start: 50, rest: 60 }),
+    A('D', 'hleg', 'Hanging leg raise', { wk: wk('2x10-15 3x10-15 3x10-15 3x10-15 2x10-15 3x10-15 3x10-15 - - -'), rest: 60, note: 'Joshua’s own core staple.' })];
+}
+// Hand prep: wrists and knuckles get ready for punching volume before the coach arrives.
+function handPrep(c, g, onlyPower) {
+  const t = s2 => wk(onlyPower ? s2.replace(/^(\S+ \S+ \S+ \S+ \S+)/, '- - - - -') : s2);
+  return [
+    A(g + '1', 'wcurl', 'Wrist curl', { eq: 'db', wk: t('2x15-20 2x15-20 2x15-20 2x15-20 1x15 2x15-20 2x15-20 - - -'), start: 8, inc: 1, rest: 0 }),
+    A(g + '2', 'wext', 'Wrist extension', { eq: 'db', wk: t('2x15-20 2x15-20 2x15-20 2x15-20 1x15 2x15-20 2x15-20 - - -'), start: 5, inc: 1, rest: 45 }),
+    A(g + '3', 'raddev', 'Hammer wrist tilts, each way', { wk: t('2x12 2x12 2x12 2x12 1x12 2x12 2x12 - - -'), rest: 0 }),
+    A(g + '4', 'kpush', 'Knuckle push-up hold', { unit: 's', wk: t('2x15 2x15 2x20 2x20 1x15 2x30 2x30 - - -'), rest: 45 })];
 }
 const rounds = () => ({ n: S.settings.rounds || 3, len: S.settings.roundLen || 120 });
 function en(c) {
-  const F = c.w, p = PH(F), { n, len } = rounds(), it = [W('5 min easy on the bike, rower or a jog, building to a few hard 10 s bursts.')];
-  if (p === 'b') { const reps = isLight(F) ? 3 : F >= 9 ? 4 : 5; it.push(C(() => ({ name: 'Aerobic intervals', desc: `${reps} × 4 min hard at about 90% of max heart rate (breathing hard, can’t chat), 3 min easy. Bike, rower or running.`, target: 'Builds the engine that recovers you between exchanges and between rounds. A bout is about three-quarters aerobic.', plan: { rounds: reps, segs: [['Hard', 240, 'w'], ['Easy', 180, 'r']] } }))); }
-  else if (p === 's') { const reps = F === 5 ? 5 : 6; it.push(C(() => ({ name: 'Buffer rounds', desc: `${reps} × 2 min at RPE 8: hard and burning, but holding pace. 3 min easy between. Bag, bike or rower.`, target: 'Teaches you to keep punching hard while your arms and lungs burn.', plan: { rounds: reps, segs: [['Hard', 120, 'w'], ['Easy', 180, 'r']] } }))); }
-  else if (F === 3) it.push(C(() => ({ name: 'Fight rounds', desc: `${n + 1} rounds of ${fmtT(len)} on the bag at fight pace: 20 s hard, 10 s sharp jab, repeat. 1 min rest. One round more than the fight.`, target: 'The fight rehearsed, with a round to spare. Last hard conditioning before the fight.', plan: { rounds: n + 1, segs: [['Fight pace', len, 'w'], ['Rest', 60, 'r']] } })));
-  else it.push(C(() => ({ name: 'Speed endurance', desc: '6 × 30 s all-out, 3 min easy. Bike or bag. Short and sharp.', target: 'Keeps the top end sharp while volume drops.', plan: { rounds: 6, segs: [['All-out', 30, 'w'], ['Easy', 180, 'r']] } })));
+  const F = c.w, it = [W('5 min easy on the bike, building to a few hard 10 s bursts.')];
+  if (F >= 4) { const reps = { 10: 4, 9: 4, 8: 4, 7: 5, 6: 3, 5: 5, 4: 4 }[Math.min(F, 10)]; it.push(C(() => ({ name: 'Aerobic intervals', desc: `${reps} × 4 min at RPE 8 to 9 (about 90–95% of max heart rate), 3 min easy between. Bike preferred.`, target: 'The engine for the whole fight. A bout is about three-quarters aerobic, and this format raised VO2max 6–8% in trained men.', plan: { rounds: reps, segs: [['Hard', 240, 'w'], ['Easy', 180, 'r']] } }))); }
+  else if (F === 3) { const { n, len } = rounds(); it.push(C(() => ({ name: 'Fight rounds', desc: `${n + 1} rounds of ${fmtT(len)} on the bag at fight pace: 20 s hard, 10 s sharp jab, repeat. 1 min rest. One round more than the fight.`, target: 'The fight rehearsed, with a round to spare. Fit it around your coach’s sessions.', plan: { rounds: n + 1, segs: [['Fight pace', len, 'w'], ['Rest', 60, 'r']] } }))); }
+  else it.push(C(() => ({ name: 'Speed endurance', desc: '6 × 30 s all-out, 3 min easy. Bike or bag. Last hard conditioning: by Wednesday 10 days out.', target: 'Keeps the top end sharp while volume drops.', plan: { rounds: 6, segs: [['All-out', 30, 'w'], ['Easy', 180, 'r']] } })));
+  return it;
+}
+// Engine B: a second weekly engine session. 3-min intervals in the ramp, then buffer rounds in the power block.
+function eb(c) {
+  const F = c.w, it = [W('5 min easy on the bike, then 2 × 10 s quick spins.')];
+  if (F >= 6) { const reps = { 10: 4, 9: 4, 8: 5, 7: 6, 6: 3 }[Math.min(F, 10)]; it.push(C(() => ({ name: '3-minute intervals', desc: `${reps} × 3 min at RPE 9, 2 min easy between. Bike or rower.`, target: 'Pushes VO2max from a second angle, a touch harder than Engine A.', plan: { rounds: reps, segs: [['Hard', 180, 'w'], ['Easy', 120, 'r']] } }))); }
+  else { const reps = F === 4 ? 6 : 5; it.push(C(() => ({ name: 'Buffer rounds', desc: `${reps} × 2 min at RPE 8, 3 min easy between. On the bike, not the bag.`, target: 'Teaches you to hold output while your legs and lungs burn.', plan: { rounds: reps, segs: [['Hard', 120, 'w'], ['Easy', 180, 'r']] } }))); }
   return it;
 }
 function sp(c) {
-  const F = c.w, reps = isLight(F) ? 4 : F >= 9 ? 6 : F === 8 ? 7 : 8;
-  return [W('5 min easy on the bike, then 3 × 6 s build-ups.'), C(() => ({ name: 'Sprint intervals', desc: `${reps} × 20 s all-out, 2 min easy. Assault bike, rower or a steep hill.`, target: 'Everything you have for 20 s. Sprint gains arrive in about 9 sessions.', plan: { rounds: reps, segs: [['All-out', 20, 'w'], ['Easy', 120, 'r']] } }))];
+  const F = c.w;
+  if (F <= 5) return [W('5 min easy on the bike, then 3 × 6 s build-ups.'), C(() => ({ name: 'Repeated sprints', desc: '3 sets of 6 × 6 s all-out, 24 s easy. 4 min easy between sets. Bike.', target: 'Repeat-burst ability: the flurries late in a round.', plan: { sets: 3, rounds: 6, segs: [['Sprint', 6, 'w'], ['Easy', 24, 'r']], setRest: 240 } }))];
+  const reps = { 10: 6, 9: 6, 8: 7, 7: 8, 6: 4 }[Math.min(F, 10)];
+  return [W('5 min easy on the bike, then 3 × 6 s build-ups.'), C(() => ({ name: 'Sprint intervals', desc: `${reps} × 20 s all-out, 2 min easy. Assault bike or bike.`, target: 'Everything you have for 20 s.', plan: { rounds: reps, segs: [['All-out', 20, 'w'], ['Easy', 120, 'r']] } }))];
 }
 function br(c) {
-  const F = c.w, sets = F === 3 ? 2 : 3;
-  return [W('Wrap your hands. Shadow box 3 min, then 2 easy rounds on the bag.'), C(() => ({ name: 'Bag power rounds', desc: `${sets} rounds of 14 × 3 s all-out punching with 10 s rest. 1 min between rounds. Every shot full power.`, target: 'From the boxing trial that raised punch force and punch-rate staying power in 4 weeks. Only about 2 minutes of real work, so give everything.', plan: { sets, rounds: 14, segs: [['Punch!', 3, 'w'], ['Rest', 10, 'r']], setRest: 60 } }))];
+  const F = c.w, sets = F === 5 || F === 4 ? 3 : 2;
+  const extra = F === 5 ? ' This week has two: Thursday 3 rounds, Saturday 2 (stop after round 2).' : F <= 3 ? ' Only at the end of a boxing session, with your coach’s OK.' : '';
+  return [W('Wrap your hands, 14 to 16 oz gloves. Shadow box 3 min, then 2 easy rounds on the bag.'), C(() => ({ name: 'Bag power rounds', desc: `${sets} rounds of 14 × 3 s all-out punching with 10 s easy. 1 min between rounds.${extra}`, target: 'From the boxing trial that raised punch force and punch-rate staying power in 4 weeks.', plan: { sets, rounds: 14, segs: [['Punch!', 3, 'w'], ['Easy', 10, 'r']], setRest: 60 } }))];
+}
+// Solo bag: builds the hands for punching volume before the coach arrives, then fight-pace rounds.
+function sb(c) {
+  const F = c.w, { len } = rounds();
+  const n = { 10: 4, 9: 4, 8: 5, 7: 6, 6: 3, 5: 6, 4: 8 }[Math.min(F, 10)] || 4;
+  const fp = F <= 5, mixed = F === 7, easy = F === 6;
+  const d = fp ? `${n} rounds of ${fmtT(len)}, mostly fight pace: 20 s hard combinations, 10 s jab and move. 1 min rest.` : mixed ? `${n} rounds of ${fmtT(len)}: 4 technical at 60–70% power, the last 2 at fight pace. 1 min rest.` : `${n} rounds of ${fmtT(len)} at 60–70% power${easy ? ', easy' : ''}: sharp technique, jab-cross, 1-2-3, body-head doubles. 1 min rest.`;
+  return [W('Wrap your hands (4.5 m wraps), 14 to 16 oz gloves. Skip 3 min, shadow box 2 min.'),
+    C(() => ({ name: fp || mixed ? 'Solo bag, fight pace' : 'Solo bag, technical', desc: d, target: 'Hands and wrists adapt slowly. Building bag time about 20% a week now means boxing in late January won’t break them. Knuckle or wrist pain the next day: no bag until it settles.', plan: { rounds: n, segs: [[fp ? 'Fight pace' : 'Bag', len, 'w'], ['Rest', 60, 'r']] } })),
+    ...handPrep(c, 'H', true)];
+}
+// Skip and shadow: rhythm, footwork, shoulder endurance and the Tyson slip line, cheap on the hands.
+function ss(c) {
+  const F = c.w, { len } = rounds();
+  const sk = { 10: 3, 9: 3, 8: 4, 7: 4, 6: 3, 5: 4, 4: 4 }[Math.min(F, 10)] || 3, sh = { 10: 4, 9: 4, 8: 5, 7: 6, 6: 4, 5: 6, 4: 6 }[Math.min(F, 10)] || 3;
+  const mix = { 10: '4 technique', 9: '2 technique, 1 footwork, 1 slip line', 8: '2 technique, 1 footwork, 1 slip line, 1 speed', 7: '2 technique, 1 footwork, 1 slip line, 2 speed', 6: '4 technique', 5: '3 fight pace, 2 speed, 1 slip line', 4: '3 fight pace, 2 speed, 1 slip line' }[Math.min(F, 10)] || 'technique and speed';
+  return [W('Loosen the shoulders, wrists and ankles for 2 min.'),
+    C(() => ({ name: 'Skipping', desc: `${sk} × 3 min, 30 s rest.${F <= 8 && F >= 7 ? ' Two 30 s fast bursts in each round.' : F === 9 ? ' Last 30 s of each round fast.' : ''}`, target: 'Light, quick feet. Skipping matched plyometrics for punching in junior boxers.', plan: { rounds: sk, segs: [['Skip', 180, 'w'], ['Rest', 30, 'r']] } })),
+    C(() => ({ name: 'Shadow boxing', desc: `${sh} rounds of ${fmtT(len)}, 1 min rest: ${mix}.`, target: 'Technique round: crisp and guarded. Speed round: 30 s max-speed straights, 30 s easy. Slip line: roll under a rope and counter. Fight pace: 20 s hard, 10 s jab and move.', plan: { rounds: sh, segs: [['Shadow', len, 'w'], ['Rest', 60, 'r']] } })),
+    ...handPrep(c, 'H', false)];
 }
 function rw(c) {
   const m = PH(c.w) === 'b' ? 35 : PH(c.w) === 's' ? 30 : 25;
@@ -537,30 +591,47 @@ const SESS = {
   G2: { num: 'Session 2', tag: 'Hand Speed', title: 'Speed, rotation and pulling. Best on a sparring morning', mins: 45, type: 'lift', items: g2 },
   G3: { num: 'Session 3', tag: 'Chest & Back', title: 'Heavy bench, then chest, back and delt size', mins: 60, type: 'lift', items: g3 },
   G4: { num: 'Session 4', tag: 'Shoulders & Arms', title: 'Shoulder, arm and grip size', mins: 55, type: 'lift', items: g4 },
-  G5: { num: 'Session 5', tag: 'Upper Pump', title: 'Extra size for delts, arms and chest', mins: 30, type: 'lift', items: g5 },
-  EN: { num: 'Conditioning', tag: 'Engine', title: 'The interval session for this week', mins: 40, type: 'hard', field: true, cardio: true, items: en },
+  G5: { num: 'Session 5', tag: 'Upper Pump', title: 'Second weekly hit on delts, arms, chest and back', mins: 45, type: 'lift', items: g5 },
+  EN: { num: 'Conditioning', tag: 'Engine A', title: 'Long intervals: the engine for the whole fight', mins: 40, type: 'hard', field: true, cardio: true, items: en },
+  EB: { num: 'Conditioning', tag: 'Engine B', title: '3-minute intervals, then buffer rounds', mins: 40, type: 'hard', field: true, cardio: true, items: eb },
   SP: { num: 'Conditioning', tag: 'Sprints', title: 'All-out 20 s sprints', mins: 25, type: 'hard', field: true, cardio: true, items: sp },
   BR: { num: 'Punch power', tag: 'Bag Rounds', title: 'All-out 3 s punching bursts', mins: 20, type: 'hard', field: true, cardio: true, items: br },
+  SB: { num: 'Solo boxing', tag: 'Solo Bag', title: 'Builds your hands for punching volume, then fight-pace rounds', mins: 35, type: 'lift', field: true, cardio: true, items: sb },
+  SS: { num: 'Solo boxing', tag: 'Skip & Shadow', title: 'Rope, shadow boxing and hand prep', mins: 25, type: 'lift', field: true, cardio: true, items: ss },
   RW: { num: 'Aerobic base', tag: 'Roadwork', title: 'Easy run or bike', mins: 35, type: 'lift', field: true, cardio: true, items: rw },
   FP: { num: 'Fight week', tag: 'Primer', title: 'Light and fast, 4 to 5 days out', mins: 25, type: 'lift', items: fp },
   FR: { num: 'Fight week', tag: 'Fight Pace', title: 'The fight rehearsed, 5 to 6 days out', mins: 25, type: 'hard', field: true, cardio: true, items: fr }
 };
 Object.values(SESS).forEach(x => { x.short = x.num + ' · ' + x.tag; });
 // Each week: the order to work through and which sessions are compulsory. Your boxing comes first.
+// Each week: the order to work through (with a suggested day), and which sessions are compulsory. Sunday is off.
 function plan(F) {
-  const p = PH(F);
-  if (p === 'f') return { order: ['FR', 'FP'], need: ['FR', 'FP'] };
-  if (F === 3) return { order: ['G1', 'G2', 'EN', 'G3', 'BR', 'G4'], need: ['G1', 'G2', 'G3', 'EN'] };
-  if (F === 2) return { order: ['G1', 'G2', 'EN', 'G3', 'RW'], need: ['G1', 'G2', 'G3', 'EN'] };
-  if (p === 's') return { order: ['G1', 'G2', 'BR', 'G3', 'EN', 'G4', 'G5', 'RW'], need: ['G1', 'G2', 'G3', 'G4', 'EN', 'BR'] };
-  if (isLight(F)) return { order: ['G1', 'G2', 'EN', 'G3', 'G4', 'RW'], need: ['G1', 'G2', 'G3', 'EN'] };
-  return { order: ['G1', 'G2', 'EN', 'G3', 'G4', 'SP', 'G5', 'RW'], need: ['G1', 'G2', 'G3', 'G4', 'EN'] };
+  const mk = (rows, opt) => ({ order: rows.map(r => r[0]), days: rows.map(r => r[1] || ''), need: rows.map(r => r[0]).filter(k => !(opt || []).includes(k)) });
+  const build = last => [['G3', 'Mon'], ['SS', 'Mon PM'], ['G1', 'Tue'], ['SB', 'Tue PM'], ['G4', 'Wed'], ['EN', 'Wed PM'], ['G2', 'Thu'], [last, 'Thu PM'], ['G5', 'Fri'], ['SS', 'Fri PM'], ['SP', 'Sat'], ['EB', 'Sat PM'], ['RW', 'Any day']];
+  const power = [['G3', 'Mon'], ['SS', 'Mon PM'], ['G1', 'Tue'], ['SB', 'Tue PM'], ['G4', 'Wed'], ['EN', 'Wed PM'], ['G2', 'Thu'], ['BR', 'Thu PM'], ['G5', 'Fri'], ['EB', 'Fri PM'], ['BR', 'Sat'], ['SP', 'Sat PM'], ['RW', 'Any day']];
+  const taper = [['G1', ''], ['G3', ''], ['G2', 'Sparring morning'], ['EN', ''], ['BR', 'After boxing'], ['SS', 'Non-boxing day'], ['RW', '']];
+  if (F === 1) return mk([['FR', 'Mon'], ['FP', 'Tue']]);
+  if (F === 2 || F === 3) return { ...mk(taper, ['BR', 'SS', 'RW']) };
+  if (F === 4) return mk(power, ['SP', 'RW']);
+  if (F === 5) return mk(power, ['RW']);
+  if (F === 6) return mk([['G3', 'Mon'], ['G1', 'Tue'], ['SB', 'Tue PM'], ['G4', 'Wed'], ['EN', 'Wed PM'], ['G2', 'Thu'], ['BR', 'Thu PM'], ['G5', 'Fri'], ['SS', 'Fri PM'], ['RW', 'Sat']], ['RW']);
+  if (F === 7) return mk(build('BR'), ['RW']);
+  if (F >= 10 && F === (S.settings.campLen || 10)) return mk([['G3'], ['G1'], ['G4'], ['G2'], ['G5'], ['EN'], ['SS']], ['G4', 'G2', 'G5', 'EN', 'SS']);
+  return mk(build('SB'), ['RW']);
 }
 const campSessions = () => S.sessions.filter(x => x.camp === S.settings.fightDate);
+function weekCounts(F) { const c = {}; campSessions().filter(x => x.w === F).forEach(x => { c[x.sid] = (c[x.sid] || 0) + 1; }); return c; }
+// Sessions can appear twice in a week (two Solo Bag, two Bag Rounds), so completion is counted, not just ticked.
 function weekDone(F) {
   F = F || weeksOut();
-  const done = new Set(campSessions().filter(x => x.w === F).map(x => x.sid));
-  return plan(F).need.map(k => done.has(k));
+  const c = weekCounts(F), used = {};
+  return plan(F).need.map(k => { used[k] = (used[k] || 0) + 1; return (c[k] || 0) >= used[k]; });
+}
+// Each slot in the week's order, with whether it's done and whether it's an extra.
+function weekSlots(F) {
+  const pl = plan(F), c = weekCounts(F), used = {}, needN = {};
+  pl.need.forEach(k => { needN[k] = (needN[k] || 0) + 1; });
+  return pl.order.map((k, i) => { used[k] = (used[k] || 0) + 1; return { k, day: pl.days[i], ok: (c[k] || 0) >= used[k], extra: used[k] > (needN[k] || 0) }; });
 }
 
 /* ---------- build a session from the program ---------- */
@@ -603,10 +674,22 @@ const HOW = {
   revpec: ['To failure', 'Arms long, sweep back until the hands line up with your body, pause 1 s, 2 s back. Last set to failure.'],
   preacher: ['Stretch, to failure', 'Curl up hard, 3 s down into the bottom stretch, don’t bounce out of it. After failure, half reps at the bottom.'],
   pushdown2: ['To failure', 'Elbow pinned to your side, full lockout, 2 s back to a full bend. Last set to failure.'],
-  pecdeck: ['Stretch and squeeze', 'Chest up, deep stretch with a 1 s pause, squeeze together hard, 2 to 3 s back.']
+  pecdeck: ['Stretch and squeeze', 'Chest up, deep stretch with a 1 s pause, squeeze together hard, 2 to 3 s back.'],
+  csrow2: ['Squeeze, slow down', 'Full stretch at the bottom, drive the elbows back hard and squeeze 1 s. Last set to failure.'],
+  hleg: ['Controlled', 'Dead hang, shoulders active. Curl the pelvis up and raise straight legs to hip height or higher with no swing, 2 s down. Stop 1 to 2 reps short.'],
+  wcurl: ['Burn', 'Forearm on your thigh, full range, slow and smooth, until the forearm burns.'],
+  wext: ['Controlled', 'Palm down, lift the back of the hand through full range, 2 s down.'],
+  raddev: ['Controlled', 'Hold the handle end, tip the hammer head up and down from the wrist only, forearm still.'],
+  kpush: ['Hold', 'Fist flat on the first two knuckles, wrist dead straight, body in a plank. Stop at any sharp knuckle pain.']
 };
 const HOW_COND = {
-  'Aerobic intervals': ['Hard but steady', 'About 8 out of 10: breathing heavy but holding the same pace for all 4 minutes. The last interval as good as the first.'],
+  'Aerobic intervals': ['Hard but steady', 'RPE 8 to 9: breathing heavy, can’t chat, same pace for all 4 minutes. The last interval as good as the first.'],
+  '3-minute intervals': ['Hard, held', 'RPE 9. Get up to pace in the first 30 s and hold it. Easy spinning between.'],
+  'Repeated sprints': ['All-out bursts', 'Explosive start, max for 6 s, easy for 24 s. Hold the same peak across all six; end the set if one is clearly slower.'],
+  'Solo bag, technical': ['Sharp, 60–70%', 'Sharp technique, guard back after every shot, feet moving, never arm-punching. End early if the knuckles or wrists ache.'],
+  'Solo bag, fight pace': ['Fight pace', '20 s hard combinations, 10 s sharp jab and movement. Aim for 20 to 25+ punches a minute and finish every round with your form intact.'],
+  'Skipping': ['Light and quick', 'Quick contacts on the balls of the feet, relaxed shoulders, rope turned from the wrists.'],
+  'Shadow boxing': ['Sharp', 'Guard up, chin down, every punch snaps back to the chin. Feint before combinations, pivot off the lead foot. Speed comes from relaxing, not tensing.'],
   'Buffer rounds': ['Hard, held', 'Burning but in control. Hold your output the whole round; don’t start fast and fade.'],
   'Fight rounds': ['Fight pace', 'Exactly how you want to box on the night: sharp, hard bursts, never sloppy. Every round at the same level.'],
   'Speed endurance': ['All-out', 'Flat out from the first second for the full 30 s. Easy spin between, so each one is maximal.'],
@@ -615,7 +698,16 @@ const HOW_COND = {
   'Roadwork': ['Easy', 'Conversation pace. If you can’t talk, slow down. This builds the engine without taking anything out of you.'],
   'Fight pace': ['Fight pace, sharp', 'The fight rehearsed. Box at fight pace, not flat out, and finish feeling sharp, not tired.']
 };
-const howOf = it => it.k === 'cond' ? HOW_COND[it.name] : HOW[it.k === 'main' ? it.lift : it.id];
+const CHEST_TRI = new Set(['incdb', 'cfly', 'pecdeck', 'ohtri', 'pushdown', 'pushdown2']);
+// The cue, adjusted for the week: lighter in F6, 1 rep short on chest and triceps once the bag is at full dose, no failure in the taper.
+function howOf(it) {
+  const h = it.k === 'cond' ? HOW_COND[it.name] : HOW[it.k === 'main' ? it.lift : it.id], F = it.w;
+  if (!h || F == null || it.k === 'cond' || it.k === 'power' || it.k === 'rep') return h;
+  const ph = F === 6 ? 'Lighter week: stop 2 to 3 reps short. No failure, no drop sets.' : F <= 3 ? 'Taper: stop 2 to 3 reps short. No failure.' : F <= 5 && CHEST_TRI.has(it.id) ? 'From now, stop 1 rep short on chest and triceps work, with no half reps or drop sets: the bag loads them now.' : '';
+  if (!ph) return h;
+  const base = h[1].split(/(?<=\.)\s+/).filter(x => !/failure|half reps|drop/i.test(x)).join(' ');
+  return [/failure|drop/i.test(h[0]) ? 'Controlled' : h[0], base + ' ' + ph];
+}
 const howHTML = it => { const h = howOf(it); return h ? `<div class="how"><b>${esc(h[0])}</b>${esc(h[1])}</div>` : ''; };
 const CUE = {
   rfess: 'Back foot on the bench, front shin close to vertical. 2 s down, drive up through the front heel.',
@@ -697,10 +789,11 @@ function build(def, ctx) {
   const base = def.names ? (def.names[blk] || def.names.t || def.names.b) : def.name;
   const alts = normAlts(def.alts), sw = S.swaps[def.id], alt = sw ? alts.find(a => a.n === sw) : null;
   const name = alt ? alt.n : base, eq = (alt && alt.eq) || def.eq || 'bw', unit = (alt && alt.unit) || def.unit || 'reps';
-  const key = def.id + '|' + name, arr = blkArr(def, blk);
+  const key = def.id + '|' + name, arr = def.wk ? wkAt(def.wk, ctx.w) : blkArr(def, blk);
+  if (!arr) return null;
   let n = arr[0], lo, hi;
   if (def.k === 'power') lo = hi = arr[1]; else { lo = arr[1]; hi = arr[2]; }
-  if (ctx.dl) n = Math.min(n, 2);
+  if (ctx.dl && !def.wk) n = Math.min(n, 2);
   const hasW = eq !== 'bw' && unit !== 's';
   const st = alt && alt.start != null ? alt.start : startW(def, blk), L = S.last[key];
   let w = null, r = lo;
@@ -712,6 +805,7 @@ function build(def, ctx) {
 function materialize(sid, feel, wk) {
   const ctx = ctxFor(sid, feel, wk);
   const items = SESS[sid].items(ctx).filter(Boolean).map(d => build(d, ctx)).filter(Boolean);
+  items.forEach(it => { it.w = ctx.w; });
   // A superset rests on its last exercise, so it takes the heavier aim of the pair.
   const groups = {};
   items.forEach(it => { if (it.g && it.g.length > 1) (groups[it.g[0]] = groups[it.g[0]] || []).push(it); });
@@ -782,17 +876,19 @@ const unitSub = it => (it.unit === 's' ? 'sec' : it.unit === 'm' ? 'metres' : 'r
 function lastEnd(sids) { for (let i = S.sessions.length - 1; i >= 0; i--) if (sids.includes(S.sessions[i].sid)) return S.sessions[i].end; return null; }
 function warnFor(sid) {
   const now = Date.now(), hrs = t => t ? (now - t) / 36e5 : 1e9;
-  if (sid === 'G1') return 'Heavy legs today. Sparring tomorrow? Swap to Session 2 instead. Dead legs make you a target.';
+  if (sid === 'G1' && weeksOut() <= 3) return 'Heavy legs today. Sparring in the next 48 hours? Swap to Session 2 instead. Dead legs make you a target.';
+  if (sid === 'G1') { const h = hrs(lastEnd(['SP', 'EB'])); if (h < 24) return `Hard leg intervals ${Math.round(h)} hours ago. Ground Force goes best with 24 hours between them.`; }
+  if (['SB', 'BR'].includes(sid)) { const h = hrs(lastEnd(['G4', 'G5'])); if (h < 6) return `You trained arms and shoulders ${Math.round(h)} hours ago. No bag straight after: give it 6 hours or do Skip & Shadow instead.`; }
   if (['G3', 'G4', 'G5'].includes(sid)) { const h = hrs(lastEnd(['G3', 'G4', 'G5'].filter(k => k !== sid))); if (h < 20) return `You trained upper size ${Math.round(h)} hours ago. Fine if it was a different muscle group, but keep at least 6 to 8 hours between gym work and boxing.`; }
-  if (['EN', 'BR', 'SP', 'FR'].includes(sid)) { const h = hrs(lastEnd(['EN', 'BR', 'SP', 'FR'].filter(k => k !== sid))); if (h < 24) return `Hard conditioning ${Math.round(h)} hours ago. Keep the hard intervals away from sparring days and from each other.`; }
+  if (['EN', 'EB', 'SP', 'FR'].includes(sid)) { const h = hrs(lastEnd(['EN', 'EB', 'SP', 'FR'].filter(k => k !== sid))); if (h < 5) return `Hard conditioning ${Math.round(h)} hours ago. Space hard intervals at least 6 hours apart, and lift first on a double day.`; }
   return null;
 }
 const isExtra = k => !plan(weeksOut()).need.includes(k);
+const weekExtras = F => { const pl = plan(F); return pl.order.filter(k => !pl.need.includes(k)); };
 // The next session this week: the first one in the order that isn't done or skipped. Null when the week is complete.
 function nextSid() {
   const F = weeksOut(), pl = plan(F), skip = S.skips[S.settings.fightDate + '|' + F] || [];
-  const done = new Set(campSessions().filter(x => x.w === F).map(x => x.sid));
-  for (const k of pl.order) if (!done.has(k) && !(isExtra(k) && skip.includes(k))) return k;
+  for (const x of weekSlots(F)) if (!x.ok && !(x.extra && skip.includes(x.k))) return x.k;
   return null;
 }
 
@@ -840,12 +936,18 @@ function autoDayType() {
 
 /* ---------- coach: reads your history and tells you what to change ---------- */
 const MU = { bench: 'chest', incdb: 'chest', cfly: 'chest', pecdeck: 'chest', speedbench: 'chest', landmine: 'chest',
-  chin: 'back', csrow: 'back', pulldown: 'back',
+  chin: 'back', csrow: 'back', csrow2: 'back', pulldown: 'back',
   latc: 'sidedelt', latdb: 'sidedelt', latc2: 'sidedelt', dbpress: 'sidedelt',
   facepull: 'reardelt', rdfly: 'reardelt', revpec: 'reardelt',
   ezcurl: 'biceps', incurl: 'biceps', hammer: 'biceps', preacher: 'biceps',
   ohtri: 'triceps', pushdown: 'triceps', pushdown2: 'triceps' };
-const MU_T = { chest: 12, back: 12, sidedelt: 12, reardelt: 8, biceps: 10, triceps: 8 };
+// Weekly hard-set targets come straight from this week's compulsory sessions, so they follow the ramp, the peak and the taper.
+function weekTargets(F) {
+  F = F || weeksOut(); const t = { chest: 0, back: 0, sidedelt: 0, reardelt: 0, biceps: 0, triceps: 0 };
+  plan(F).need.forEach(k => materialize(k, 'normal', F).forEach(it => { const m = MU[it.id]; if (m && it.sets && it.k !== 'power') t[m] += it.sets.length; }));
+  Object.keys(t).forEach(m => { t[m] = Math.max(2, t[m]); }); return t;
+}
+const MU_T = new Proxy({}, { get: (o, m) => weekTargets()[m], ownKeys: () => ['chest', 'back', 'sidedelt', 'reardelt', 'biceps', 'triceps'], getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) });
 const MU_N = { chest: 'Chest', back: 'Back', sidedelt: 'Shoulders', reardelt: 'Rear delts', biceps: 'Biceps', triceps: 'Triceps' };
 const MU_TIP = { chest: 'Session 3 and the pec deck in Session 5 build it.', back: 'Weighted pull-ups, rows and pulldowns: don’t skip Sessions 2 and 3.', sidedelt: 'Side delts make you look wide. Sessions 3, 4 and 5 all hit them.', reardelt: 'Face pulls and rear delt flies keep punching shoulders healthy.', biceps: 'Session 4 and Session 5 carry the arm work.', triceps: 'Session 4 and Session 5 carry the arm work.' };
 function setsLast7() {
@@ -901,8 +1003,8 @@ function goalsData() {
   // compulsory sessions so far
   {
     const camp = campSessions(), weeks = []; for (let f = st.campLen || F; f >= F; f--) weeks.push(f);
-    let need = 0, got = 0; weeks.forEach(f => { const n = plan(f).need, done = new Set(camp.filter(x => x.w === f).map(x => x.sid)); const due = f === F ? n.filter(k => done.has(k)).length : n.length; need += f === F ? due : n.length; got += n.filter(k => done.has(k)).length; });
-    const left = plan(F).need.filter(k => !new Set(camp.filter(x => x.w === F).map(x => x.sid)).has(k)).map(k => SESS[k].short);
+    let need = 0, got = 0; weeks.forEach(f => { const d = weekDone(f), g = d.filter(Boolean).length; need += f === F ? g : d.length; got += g; });
+    const left = weekSlots(F).filter(x => !x.ok && !x.extra).map(x => SESS[x.k].tag);
     const miss = need - got, status = camp.length === 0 ? 'pending' : miss <= 1 ? 'on' : 'behind';
     items.push({ id: 'sessions', name: 'Compulsory sessions', status, now: `${got} done`, sub: `${miss > 0 ? miss + ' missed in earlier weeks · ' : ''}Still to do this week: ${left.join(', ') || 'nothing'}.`, frac: need ? got / Math.max(need, got) : 0,
       action: status === 'behind' ? 'Missed weeks don’t come back, but this week can still be complete. Do the compulsory sessions first and drop the extras.' : '' });
@@ -910,8 +1012,8 @@ function goalsData() {
   // extras done in the last 2 weeks
   {
     const recent = campSessions().filter(x => x.w >= F && x.w <= F + 1), extras = recent.filter(x => isExtra(x.sid) || !plan(x.w).need.includes(x.sid)).length;
-    items.push({ id: 'extras', name: 'Extra sessions', status: campSessions().length < 3 ? 'pending' : extras >= 2 ? (extras >= 4 ? 'ahead' : 'on') : 'behind', now: `${extras} in the last 2 weeks`, sub: 'Session 5, sprints, a second bag-rounds session and roadwork. More upper size and more engine.', frac: Math.min(1, extras / 4), exp: .5,
-      action: extras < 2 ? 'Fit Session 5 in after a boxing technique session, or roadwork on a rest day.' : '' });
+    items.push({ id: 'extras', name: 'Extra sessions', status: campSessions().length < 3 ? 'pending' : extras >= 2 ? (extras >= 4 ? 'ahead' : 'on') : 'behind', now: `${extras} in the last 2 weeks`, sub: 'Roadwork and any optional sessions this week. Easy aerobic work that helps recovery.', frac: Math.min(1, extras / 4), exp: .5,
+      action: extras < 2 ? 'Add easy roadwork on a lighter day: run, bike or swim, conversation pace.' : '' });
   }
   // bodyweight path to fight weight
   {
@@ -1078,13 +1180,12 @@ function nextCard(sid) {
     <div class="row between"><button class="btn-link" data-a="picker">Choose another</button>${isExtra(sid) && !ui.pick ? '<button class="btn-link" data-a="skipnext">Skip this extra</button>' : ''}</div>
   </section>`;
 }
-function weekExtras(F) { const pl = plan(F); return [...pl.order.filter(k => !pl.need.includes(k)), ...(PH(F) !== 'f' && !pl.order.includes('RW') ? ['RW'] : [])]; }
 function weekCard(sid) {
-  const F = weeksOut(), pl = plan(F), camp = campSessions().filter(x => x.w === F), doneSet = new Set(camp.map(x => x.sid)), done = weekDone(F);
-  const row = (k, ok, ex) => `<button class="wrow ${ok ? 'done' : ''} ${ex ? 'extra' : ''} ${k === sid && !ok ? 'next' : ''}" data-a="pick" data-v="${k}"><span class="wc">${ok ? ic('check', 'sm') : ''}</span><span><div class="wn">${esc(SESS[k].tag)}</div><div class="ws">${esc(SESS[k].num)} · ${SESS[k].mins} min</div></span>${k === sid && !ok ? '<span class="pill white">Next</span>' : ex ? '<span class="pill">Extra</span>' : ''}</button>`;
-  return `<section class="card"><div class="row between"><div class="h3">This week</div><span class="pill ${done.every(Boolean) ? 'good' : ''}">${done.filter(Boolean).length} of ${pl.need.length} done</span></div>
-  <div class="wlist">${pl.need.map((k, i) => row(k, done[i], false)).join('')}${weekExtras(F).map(k => row(k, doneSet.has(k), true)).join('')}</div>
-  <p class="muted small">Work down the list in order. Extras: fit in as many as you can. Keep 6 to 8 hours between the gym and boxing.</p>
+  const F = weeksOut(), slots = weekSlots(F), done = weekDone(F); let shown = false;
+  const row = x => { const nx = !shown && x.k === sid && !x.ok; if (nx) shown = true; return `<button class="wrow ${x.ok ? 'done' : ''} ${x.extra ? 'extra' : ''} ${nx ? 'next' : ''}" data-a="pick" data-v="${x.k}"><span class="wc">${x.ok ? ic('check', 'sm') : ''}</span><span><div class="wn">${esc(SESS[x.k].tag)}</div><div class="ws">${x.day ? esc(x.day) + ' · ' : ''}${SESS[x.k].mins} min</div></span>${nx ? '<span class="pill white">Next</span>' : x.extra ? '<span class="pill">Optional</span>' : ''}</button>`; };
+  return `<section class="card"><div class="row between"><div class="h3">This week</div><span class="pill ${done.every(Boolean) ? 'good' : ''}">${done.filter(Boolean).length} of ${done.length} done</span></div>
+  <div class="wlist">${slots.map(row).join('')}</div>
+  <p class="muted small">${F >= 4 ? 'Work down the list in order. Days are a guide: lift in the morning, the PM session at least 6 hours later. Sunday is a full day off.' : F >= 2 ? 'Fit these around your coach. Hand Speed on a sparring morning, Ground Force at least 48 hours before hard sparring, no upper size work the day before sparring.' : 'Fight week: rest, sharpen, fuel.'}</p>
   <button class="btn-link" data-a="wholeprog">See the whole program →</button></section>`;
 }
 function bodyCard() {
@@ -1346,9 +1447,9 @@ function measSheet(sh) {
 }
 function pickerSheet() {
   const F = weeksOut(), pl = plan(F), done = new Set(campSessions().filter(x => x.w === F).map(x => x.sid));
-  const all = ['G1', 'G2', 'G3', 'G4', 'G5', 'EN', 'SP', 'BR', 'RW', 'FR', 'FP'];
-  const row = k => `<button data-a="pick" data-v="${k}"><span class="tl"><span>${esc(SESS[k].tag)}</span><small>${SESS[k].num} · ${SESS[k].mins} min${pl.need.includes(k) ? ' · compulsory' : pl.order.includes(k) ? ' · extra' : ''}</small></span>${done.has(k) ? ic('check') : ''}</button>`;
-  return `<div class="sh-title">Choose a session</div><div class="eyebrow">This week</div><div class="list">${pl.order.map(row).join('')}</div><div class="eyebrow">Anything else</div><div class="list">${all.filter(k => !pl.order.includes(k)).map(row).join('')}</div><button class="btn btn-ghost" data-a="closesheet">Close</button>`;
+  const all = ['G1', 'G2', 'G3', 'G4', 'G5', 'EN', 'EB', 'SP', 'BR', 'SB', 'SS', 'RW', 'FR', 'FP'];
+  const row = k => `<button data-a="pick" data-v="${k}"><span class="tl"><span>${esc(SESS[k].tag)}</span><small>${SESS[k].num} · ${SESS[k].mins} min${pl.need.includes(k) ? ' · compulsory' : pl.order.includes(k) ? ' · optional' : ''}</small></span>${done.has(k) ? ic('check') : ''}</button>`;
+  return `<div class="sh-title">Choose a session</div><div class="eyebrow">This week</div><div class="list">${[...new Set(pl.order)].map(row).join('')}</div><div class="eyebrow">Anything else</div><div class="list">${all.filter(k => !pl.order.includes(k)).map(row).join('')}</div><button class="btn btn-ghost" data-a="closesheet">Close</button>`;
 }
 function noteSheet(sh) {
   const it = S.active.items[sh.i];
@@ -1518,7 +1619,7 @@ function progressParts() {
   if (cur === 'strength') return [seg, `<div class="maxes">${Object.keys(LIFTS).map(l => { const v = S.e1rm[l], first = S.hist[l].length ? S.hist[l][0].v : v; return `<button class="tile" data-a="e1rm" data-v="${l}"><small>${{ trap: 'Trap bar', bench: 'Bench', chin: 'Pull-up' }[l]}</small><b>${l === 'chin' ? '+' + fmtW(Math.max(0, Math.round((v - bw) * 2) / 2)) : fmtW(v)}</b><small>${v !== first ? `${v > first ? '+' : ''}${fmtW(Math.round((v - first) * 2) / 2)} kg` : 'est. max'}</small></button>`; }).join('')}</div>`, strengthChart()];
   if (cur === 'body') return [seg, measChart(), bodyChart()];
   if (cur === 'training') {
-    const ids = ['G1', 'G2', 'G3', 'G4', 'G5', 'EN', 'SP', 'BR', 'RW', 'FR', 'FP'], cnt = k => campSessions().filter(x => x.sid === k).length;
+    const ids = ['G1', 'G2', 'G3', 'G4', 'G5', 'EN', 'EB', 'SP', 'BR', 'SB', 'SS', 'RW', 'FR', 'FP'], cnt = k => campSessions().filter(x => x.sid === k).length;
     return [seg, setsBars(), `<section class="card"><div class="row between"><div class="h3">Sessions this camp</div><span class="pill acc">${campSessions().length} total</span></div><ul class="preview">${ids.map(k => `<li><span>${esc(SESS[k].short)}</span><span class="num">${cnt(k)}</span></li>`).join('')}</ul></section>`];
   }
   const hist = [...S.sessions].reverse().slice(0, 60).map(s => {
@@ -1540,8 +1641,8 @@ function campParts() {
       const sc = l => scheme(l, f).map(([n, r, p, t]) => `${t === 'top' ? 'top ' : ''}${n}×${r} @ ${fmtW(r25(p * S.e1rm[l]))}`).join(', ');
       rows += `<li class="${f === F ? 'cur' : ''}"><span class="wkn">${f === 1 ? GLOVE : f}</span><div class="grow"><b>${esc(phaseName(f))}${wkStart(f) ? ' · ' + wkStart(f) : ''}</b>${f > 1 ? `<span>Trap bar ${sc('trap')}</span><span>Bench ${sc('bench')}</span>` : '<span>Fight Pace, then Primer. Nothing heavy.</span>'}<span>${plan(f).need.length} compulsory sessions</span></div></li>`;
     }
-    const ids = ['G1', 'G2', 'G3', 'G4', 'G5', 'EN', 'SP', 'BR', 'RW', 'FR', 'FP'], items = materialize(ps, 'normal', pF);
-    return [seg, `<section class="card"><div class="h3">Weeks to fight night</div><p class="muted small">Build: heavy strength and upper size. Power: strength turned into speed. Taper: half the volume, same intensity. Loads come from your current maxes.</p><ul class="phase-list">${rows}</ul></section>`,
+    const ids = ['G1', 'G2', 'G3', 'G4', 'G5', 'EN', 'EB', 'SP', 'BR', 'SB', 'SS', 'RW', 'FR', 'FP'], items = materialize(ps, 'normal', pF);
+    return [seg, `<section class="card"><div class="h3">Weeks to fight night</div><p class="muted small">Build: heavy strength, upper size ramping to a peak in week 7, two engine sessions. Power: strength into speed, bag rounds twice a week. Taper: boxing comes first, gym down by about two-thirds. Loads come from your current maxes.</p><ul class="phase-list">${rows}</ul></section>`,
       `<section class="card"><div class="h3">Look ahead</div><div class="row">${ids.map(k => `<button class="chip" aria-pressed="${k === ps}" data-a="psess" data-v="${k}">${esc(SESS[k].tag)}</button>`).join('')}</div>
       <div class="row between"><button class="step" data-a="pweek" data-v="1" aria-label="Earlier week">−</button><div class="h3">${pF} out · ${esc(phaseName(pF))}</div><button class="step" data-a="pweek" data-v="-1" aria-label="Later week">+</button></div>
       <ul class="preview">${items.filter(x => x.k !== 'warm').map(x => `<li><span>${esc(x.name)}</span><span>${esc(x.k === 'cond' ? (x.desc || '') : x.k === 'main' ? presc(x).split(' · ')[0] : shortPresc(x))}</span></li>`).join('')}</ul></section>`];
@@ -1549,15 +1650,15 @@ function campParts() {
   if (cur === 'whole') {
     const wkStart = f => st.fightDate ? fmtDS(dstr(new Date(new Date(st.fightDate + 'T12:00') - (7 * f - 1) * 864e5))) : '';
     const done = new Set(campSessions().map(x => x.w + '|' + x.sid));
-    const sess = (k, f, ex) => {
+    const sess = (k, f, ex, day) => {
       const items = materialize(k, 'normal', f).filter(x => x.k !== 'warm');
-      return `<details class="ps"><summary><span><b>${esc(SESS[k].tag)}</b> <span class="muted small">· ${esc(SESS[k].num)}${ex ? ' · extra' : ''}</span></span><span class="muted small">${done.has(f + '|' + k) ? ic('check', 'sm') : SESS[k].mins + ' min'}</span></summary><ul>${items.map(x => { const h = howOf(x); return `<li><span>${esc(x.name)}${h ? `<span class="hw">${esc(h[0])}: ${esc(h[1])}</span>` : ''}</span><span>${esc(x.k === 'cond' ? (x.desc || '') : x.k === 'main' ? presc(x).split(' · ')[0] : shortPresc(x))}</span></li>`; }).join('')}</ul></details>`;
+      return `<details class="ps"><summary><span><b>${esc(SESS[k].tag)}</b> <span class="muted small">· ${esc(day || SESS[k].num)}${ex ? ' · optional' : ''}</span></span><span class="muted small">${done.has(f + '|' + k) ? ic('check', 'sm') : SESS[k].mins + ' min'}</span></summary><ul>${items.map(x => { const h = howOf(x); return `<li class="pl"><b class="pn">${esc(x.name)}</b><span class="pp">${esc(x.k === 'cond' ? (x.desc || '') : x.k === 'main' ? presc(x).split(' · ')[0] : shortPresc(x))}</span>${h ? `<span class="hw"><i>${esc(h[0])}.</i> ${esc(h[1])}</span>` : ''}</li>`; }).join('')}</ul></details>`;
     };
     const weeks = [];
     for (let f = len; f >= 1; f--) {
       const pl = plan(f);
       weeks.push(`<details class="wk ${f === F ? 'cur' : ''}" ${f === F ? 'open' : ''}><summary><span class="wkn2">${f === 1 ? GLOVE : f}</span><span class="grow"><b>${f === 1 ? 'Fight week' : f + ' weeks out'}${f === F ? ' · now' : ''}</b><div class="muted small">${esc(phaseName(f))}${wkStart(f) ? ' · from ' + wkStart(f) : ''} · ${pl.need.length} compulsory</div></span><span class="chev">▾</span></summary>
-      <div class="wkb">${pl.need.map(k => sess(k, f, false)).join('')}${weekExtras(f).map(k => sess(k, f, true)).join('')}</div></details>`);
+      <div class="wkb">${pl.order.map((k, i) => sess(k, f, !pl.need.includes(k), pl.days[i])).join('')}</div></details>`);
     }
     return [seg, `<p class="muted small" style="padding:0 4px">Every week of camp, every session. Tap a week, then a session, to see the exercises and loads. Loads use your current maxes, so they update as you get stronger.</p>`, `<div style="display:flex;flex-direction:column;gap:10px">${weeks.join('')}</div>`];
   }
@@ -1575,14 +1676,15 @@ function campParts() {
       `<section class="card"><div class="row between"><div class="h3">Weekly Aldi shop</div><span class="pill">£${total.toFixed(2)}</span></div><ul class="preview">${SHOP.map(([n, q, p]) => `<li><span>${q > 1 ? q + ' × ' : ''}${esc(n)}</span><span class="num">£${(q * p).toFixed(2)}</span></li>`).join('')}<li><span>Potatoes, 1.5 to 2 kg</span><span>unpriced</span></li></ul><p class="muted small">For 80 kg, Aldi prices checked September 2026. Later weeks nearer £55 as staples carry over.</p></section>`];
   }
   return [seg, `<section class="card"><div class="h3">How the camp works</div><ul class="rules">
-  <li><b>Power comes from the legs.</b> Punch force tracks leg force and jump power; bench strength doesn’t predict it. Session 1 is never skipped.</li>
-  <li><b>Hand speed tracks bar speed.</b> Session 2 is all intent: jumps, speed bench, throws.</li>
-  <li><b>Upper size:</b> two full sessions plus an optional pump session. 10 to 20 hard sets a week per muscle. Size doesn’t slow your hands.</li>
-  <li><b>Spacing:</b> boxing first. 6 to 8 hours between gym and boxing. Session 2 suits a sparring morning. Heavy legs 48 hours from sparring.</li>
-  <li><b>Conditioning:</b> intervals and sprints early, bag power rounds and buffer rounds in the Power block, then fight rounds.</li>
-  <li><b>Taper:</b> the last two weeks halve the volume and keep the intensity.</li>
-  <li><b>Rest</b> is set by the aim of each set, then tuned to you. Mark lifts Easy, Solid or Grind and the weights adjust.</li>
-  <li><b>Neck work</b> builds real strength; whether it prevents concussion is unproven.</li></ul></section>`,
+  <li><b>Six days on, Sunday off.</b> Until boxing starts in late January, lift in the morning and do the solo boxing or conditioning session at least 6 hours later.</li>
+  <li><b>Power comes from the legs.</b> Punch force tracks leg force and jump power (Tyson’s real secret); bench strength doesn’t predict it. Ground Force is never skipped.</li>
+  <li><b>Hand speed tracks intent.</b> Hand Speed is jumps, speed bench and throws, every rep as fast as possible.</li>
+  <li><b>Upper size ramps to a peak in week 7:</b> about 15 hard sets a week for chest, back, side delts and biceps, 12 for rear delts and triceps, over three sessions. From week 5 chest and triceps ease off as the bag takes over.</li>
+  <li><b>Engine:</b> two interval sessions a week plus sprints. That’s where Garcia-level fitness comes from. Hard work stays under about 45 minutes a week above 90% heart rate.</li>
+  <li><b>Hands first:</b> Solo Bag builds punching volume about 20% a week, so three weeks of coached boxing won’t break your hands. Knuckle or wrist pain the next day: no bag until it settles.</li>
+  <li><b>Taper:</b> from week 3, boxing comes first and the gym drops by about two-thirds. Intensity stays.</li>
+  <li><b>Effort:</b> big lifts stop 1 to 2 reps short; the last set of isolation work goes to failure in the build weeks. Every exercise shows how to perform it.</li>
+  <li><b>Back off</b> for 48 to 72 hours when two signals line up: poor sleep, raised resting heart rate, lower jumps, slower bar, low mood. Cut Roadwork, then Upper Pump, Engine B and Sprints.</li></ul></section>`,
     `<section class="card"><div class="h3">Weight and fight night</div><ul class="rules"><li>You’re matched on actual weight, so being lean is how you face a lighter opponent. Never dehydrate.</li><li>Eat at maintenance for the last 10 to 14 days so you’re fuelled and full on the night.</li><li>Creatine 3 to 5 g a day from now, no loading.</li></ul></section>`,
     `<section class="card"><div class="h3">Confirm with your coach</div><ul class="rules"><li>Exact date, organiser and round format.</li><li>When the weigh-in is and how opponents are matched.</li><li>England Boxing: a recorded medical and 30 days of logged, supervised sparring before your first bout.</li><li>Glove weight, wrap rules and which days are sparring.</li></ul></section>`];
 }
